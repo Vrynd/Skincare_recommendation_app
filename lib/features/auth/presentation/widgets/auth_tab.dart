@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
 import 'package:recommendation_app/core/widgets/app_radius.dart';
@@ -57,7 +58,7 @@ class AuthTab extends StatelessWidget {
                             ? context.colors.primary
                             : context.colors.onSurfaceVariant,
                       ),
-                      child: const Text('Login'),
+                      child: Text(context.l10n.auth.tabLogin),
                     ),
                   ),
                 ),
@@ -75,7 +76,7 @@ class AuthTab extends StatelessWidget {
                             ? context.colors.primary
                             : context.colors.onSurfaceVariant,
                       ),
-                      child: const Text('Register'),
+                      child: Text(context.l10n.auth.tabRegister),
                     ),
                   ),
                 ),

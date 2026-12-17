@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_colors.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
@@ -21,7 +22,6 @@ class HomeUVIndex extends StatelessWidget {
 
     final uvIndex = locationProvider.uvIndex;
     final UVRiskLevel uvRiskLevel = locationProvider.uvRiskLevel;
-    final riskLevel = uvRiskLevel.name;
     final riskColor = uvRiskLevel.color;
     final isAnyLoading = locationProvider.isLoading || locationProvider.isUvLoading;
 
@@ -81,7 +81,7 @@ class HomeUVIndex extends StatelessWidget {
           spacing: 16,
           children: [
             Text(
-              'Indeks Ultraviolet',
+              context.l10n.home.uvSectionTitle,
               style: context.text.titleMedium?.copyWith(
                 color: context.colors.surface,
               ),
@@ -99,7 +99,7 @@ class HomeUVIndex extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(left: 20),
                     child: _UVInfoSection(
-                      riskLevel: riskLevel,
+                      riskLevel: context.l10n.home.uvRiskName(uvRiskLevel),
                       riskColor: riskColor,
                       protectionValue: protectionValue,
                     ),
@@ -162,13 +162,13 @@ class _UVInfoSection extends StatelessWidget {
         _InfoRow(
           icon: HugeIcons.strokeRoundedAlertCircle,
           iconColor: riskColor,
-          title: 'Kategori Risiko',
+          title: context.l10n.home.uvRiskCategoryLabel,
           value: riskLevel,
         ),
         _InfoRow(
           icon: HugeIcons.strokeRoundedSun02,
           iconColor: AppColors.accentOrange,
-          title: 'Proteksi',
+          title: context.l10n.home.uvProtectionLabel,
           value: protectionValue,
         ),
       ],

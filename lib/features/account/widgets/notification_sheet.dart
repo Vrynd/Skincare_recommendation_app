@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bottom_sheet.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
@@ -32,16 +33,17 @@ class NotificationSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n.account;
     final List<Map<String, dynamic>> options = [
       {
-        'title': 'Aktif',
-        'subtitle': 'Terima semua notifikasi promo dan transaksi',
+        'title': l10n.notifActiveTitle,
+        'subtitle': l10n.notifActiveSubtitle,
         'value': 'Aktif',
         'icon': HugeIcons.strokeRoundedNotification01,
       },
       {
-        'title': 'Nonaktif',
-        'subtitle': 'Matikan semua notifikasi aplikasi',
+        'title': l10n.notifOffTitle,
+        'subtitle': l10n.notifOffSubtitle,
         'value': 'Nonaktif',
         'icon': HugeIcons.strokeRoundedNotificationOff01,
       },
@@ -58,13 +60,13 @@ class NotificationSheet extends StatelessWidget {
           spacing: 8,
           children: [
             Text(
-              'Pengaturan Notifikasi',
+              l10n.notificationSheetTitle,
               style: context.text.titleLarge?.copyWith(
                 color: context.colors.onSurface,
               ),
             ),
             Text(
-              'Pilih jenis notifikasi yang ingin Anda terima untuk pengalaman terbaik.',
+              l10n.notificationSheetDesc,
               style: context.text.bodyMedium?.copyWith(
                 color: context.colors.outline,
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/routes/app_router.dart';
 import 'package:recommendation_app/core/themes/app_colors.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
@@ -71,12 +72,14 @@ class _ResultRecommendationScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final recStrings = l10n.recommendation;
     final provider = context.watch<RecommendationProvider>();
     final isRoutine = provider.isRoutineMode;
     return AppScaffold(
       backgroundColor: context.colors.lightBackground,
       appBar: AppAppBar(
-        title: 'Hasil Rekomendasi',
+        title: recStrings.resultTitle,
         scrollOffset: _scrollOffset,
         leadingWidth: 66,
         leading: Padding(
@@ -107,10 +110,10 @@ class _ResultRecommendationScreenState
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           children: [
             if (provider.isLoading)
-              const AppEmptyState(
+              AppEmptyState(
                 icon: HugeIcons.strokeRoundedHourglass,
-                title: 'Memuat rekomendasi...',
-                description: 'Harap tunggu sebentar.',
+                title: recStrings.loadingResultTitle,
+                description: recStrings.loadingResultDesc,
                 height: 280,
               )
             else if (provider.errorMessage != null)
@@ -134,7 +137,7 @@ class _ResultRecommendationScreenState
                       onPressed: () => context
                           .read<RecommendationProvider>()
                           .loadSessionResults(widget.sessionId),
-                      child: const Text('Coba Lagi'),
+                      child: Text(l10n.common.retry),
                     ),
                   ],
                 ),
@@ -142,11 +145,10 @@ class _ResultRecommendationScreenState
             else if (provider.currentSessionResults.isEmpty &&
                 provider.routineResults.isEmpty &&
                 provider.todayResults.isEmpty)
-              const AppEmptyState(
+              AppEmptyState(
                 icon: HugeIcons.strokeRoundedAlertCircle,
-                title: 'Produk Belum Tersedia',
-                description:
-                    'Rekomendasi produk untuk kulit Anda belum tersedia.',
+                title: recStrings.productsEmptyTitle,
+                description: recStrings.productsEmptyDesc,
                 height: 200,
               )
             else ...[
@@ -154,15 +156,14 @@ class _ResultRecommendationScreenState
               AppSpacing.v24,
               if (provider.activeModeResults.isEmpty &&
                   provider.currentSessionResults.isEmpty)
-                const AppEmptyState(
+                AppEmptyState(
                   icon: HugeIcons.strokeRoundedAlertCircle,
-                  title: 'Produk Belum Tersedia',
-                  description:
-                      'Tidak ada produk yang memenuhi ambang batas untuk mode ini.',
+                  title: recStrings.productsEmptyTitle,
+                  description: recStrings.modeThresholdEmptyDesc,
                   height: 180,
                 )
               else ...[
-                const AppTitleAction.none(title: 'Rekomendasi Untuk Anda'),
+                AppTitleAction.none(title: recStrings.recommendedForYouTitle),
                 AppSpacing.v12,
                 ...(provider.activeModeResults.isNotEmpty
                         ? provider.activeModeResults.take(3).map((e) => e.toMap())
@@ -189,6 +190,8 @@ class _ResultRecommendationScreenState
 
   Widget _buildSummary(BuildContext context, Map<String, dynamic>? details) {
     if (details == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final recStrings = l10n.recommendation;
     final provider = context.watch<RecommendationProvider>();
     final isRoutine = provider.isRoutineMode;
 
@@ -197,21 +200,19 @@ class _ResultRecommendationScreenState
 
     final skinDisplay = SkinTypeModel.getDisplay(
       (session['skin_types'] ?? {})['skin_type_name'] as String?,
+      isEn: l10n.isEnglish,
     );
     final concernDisplay = concerns.isEmpty
-        ? 'Tidak Ada'
+        ? recStrings.noneConcernName
         : concerns.length <= 1
-            ? SkinConcernModel.getDisplay(concerns.first)
-            : '${SkinConcernModel.getDisplay(concerns.first)}, ${SkinConcernModel.getDisplay(concerns[1])}';
+            ? SkinConcernModel.getDisplay(
+                concerns.first,
+                isEn: l10n.isEnglish,
+              )
+            : '${SkinConcernModel.getDisplay(concerns.first, isEn: l10n.isEnglish)}, ${SkinConcernModel.getDisplay(concerns[1], isEn: l10n.isEnglish)}';
 
     final rawActivity = session['activity'] as String?;
-    final activityDisplay = const {
-      'indoor': 'Di Dalam Ruangan',
-      'outdoor_light': 'Di Luar Ruangan',
-      'outdoor_intense': 'Olahraga',
-      'sport': 'Olahraga',
-      'swim': 'Berenang',
-    }[rawActivity?.toLowerCase()] ?? rawActivity ?? '-';
+    final activityDisplay = recStrings.activityFromCode(rawActivity?.toLowerCase());
 
     final rawTexture = session['texture_preference'] as String?;
     final textureDisplay = const {
@@ -243,33 +244,33 @@ class _ResultRecommendationScreenState
                 summaryItemTile(
                   icon: HugeIcons.strokeRoundedDroplet,
                   iconColor: AppColors.accentPurple,
-                  title: 'Jenis Kulit',
+                  title: recStrings.skinTypeLabel,
                   value: skinDisplay,
                 ),
                 summaryItemTile(
                   icon: HugeIcons.strokeRoundedAlert01,
                   iconColor: AppColors.accentOrange,
-                  title: 'Masalah Kulit',
+                  title: recStrings.skinConcernsLabel,
                   value: concernDisplay,
                   isEllipsis: concerns.length > 1,
                 ),
                 summaryItemTile(
                   icon: HugeIcons.strokeRoundedActivity01,
                   iconColor: AppColors.accentBlue,
-                  title: 'Aktivitas',
+                  title: recStrings.activityLabelTitle,
                   value: activityDisplay,
                   isEllipsis: true,
                 ),
                 summaryItemTile(
                   icon: HugeIcons.strokeRoundedSparkles,
                   iconColor: AppColors.accentTeal,
-                  title: 'Tekstur',
+                  title: recStrings.textureLabel,
                   value: textureDisplay,
                 ),
                 summaryItemTile(
                   icon: HugeIcons.strokeRoundedCircle,
                   iconColor: AppColors.accentPink,
-                  title: 'Hasil Akhir',
+                  title: recStrings.finishLabel,
                   value: finishDisplay,
                   showDivider: false,
                 ),
@@ -278,27 +279,27 @@ class _ResultRecommendationScreenState
                 summaryItemTile(
                   icon: HugeIcons.strokeRoundedActivity01,
                   iconColor: AppColors.accentBlue,
-                  title: 'Aktivitas Hari Ini',
+                  title: recStrings.todayActivityLabelTitle,
                   value: activityDisplay,
                   isEllipsis: true,
                 ),
                 summaryItemTile(
                   icon: HugeIcons.strokeRoundedDroplet,
                   iconColor: AppColors.accentPurple,
-                  title: 'Jenis Kulit',
+                  title: recStrings.skinTypeLabel,
                   value: skinDisplay,
                 ),
                 summaryItemTile(
                   icon: HugeIcons.strokeRoundedAlert01,
                   iconColor: AppColors.accentOrange,
-                  title: 'Masalah Kulit',
+                  title: recStrings.skinConcernsLabel,
                   value: concernDisplay,
                   isEllipsis: concerns.length > 1,
                 ),
                 summaryItemTile(
                   icon: HugeIcons.strokeRoundedCircle,
                   iconColor: AppColors.accentPink,
-                  title: 'Hasil Akhir',
+                  title: recStrings.finishLabel,
                   value: finishDisplay,
                   showDivider: false,
                 ),
@@ -343,11 +344,12 @@ class _ResultRecommendationScreenState
     BuildContext context,
     RecommendationProvider provider,
   ) {
+    final recStrings = context.l10n.recommendation;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Dari ke-3 produk yang direkomendasikan, apakah Anda memiliki salah satunya?',
+          recStrings.ownedPromptTitle,
           style: context.text.titleSmall?.copyWith(
             fontWeight: FontWeight.bold,
             color: context.colors.onSurface,
@@ -360,14 +362,14 @@ class _ResultRecommendationScreenState
           borderRadius: BorderRadius.circular(4),
           child: Text.rich(
             TextSpan(
-              text: 'Jika tidak, ',
+              text: recStrings.ownedPromptPrefix,
               style: context.text.bodySmall?.copyWith(
                 color: context.colors.outline,
                 height: 1.5,
               ),
               children: [
                 TextSpan(
-                  text: 'cari dan pilih produk yang Anda miliki',
+                  text: recStrings.ownedPromptLink,
                   style: TextStyle(
                     color: context.colors.primary,
                     fontWeight: FontWeight.bold,
@@ -375,8 +377,8 @@ class _ResultRecommendationScreenState
                     decorationColor: context.colors.primary,
                   ),
                 ),
-                const TextSpan(
-                  text: ' di rumah untuk dihitung tingkat kecocokannya.',
+                TextSpan(
+                  text: recStrings.ownedPromptSuffix,
                 ),
               ],
             ),
@@ -391,23 +393,15 @@ class _ResultRecommendationScreenState
     RecommendationProvider provider,
     bool isRoutine,
   ) {
+    final l10n = context.l10n;
+    final recStrings = l10n.recommendation;
     final activeOwned = provider.activeModeResults.firstWhere(
       (item) => item.productId == _selectedUserOwnedProduct?.productId,
       orElse: () => _selectedUserOwnedProduct!,
     );
 
     final score = activeOwned.matchScore;
-    final statusDesc = () {
-      if (score >= 80.0) {
-        return 'Formula sunscreen ini sangat selaras dengan kondisi kulit dan kebutuhan proteksi sinar matahari Anda hari ini.';
-      } else if (score >= 70.0) {
-        return 'Sunscreen ini memenuhi kriteria dasar perlindungan UV dan jenis kulit Anda untuk aktivitas hari ini.';
-      } else if (score >= 55.0) {
-        return 'Dapat digunakan saat ini, namun perhatikan kenyamanan tekstur atau perlindungan ekstra jika paparan matahari meningkat.';
-      } else {
-        return 'Tingkat perlindungan UV atau kandungan produk ini kurang optimal untuk intensitas paparan matahari Anda saat ini.';
-      }
-    }();
+    final statusDesc = recStrings.userOwnedNote(score);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final infoBg = isDark ? const Color(0xFF0F2744) : const Color(0xFFEFF6FF);
@@ -417,7 +411,7 @@ class _ResultRecommendationScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const AppTitleAction.none(title: 'Sunscreen Anda'),
+        AppTitleAction.none(title: recStrings.yourSunscreenTitle),
         AppSpacing.v12,
         productCard(
           activeOwned.toMap(),
@@ -468,7 +462,7 @@ class _ResultRecommendationScreenState
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'Pilih produk lain',
+                                  recStrings.chooseAnotherProduct,
                                   style: context.text.labelMedium?.copyWith(
                                     color: infoColor,
                                     fontWeight: FontWeight.bold,
@@ -500,7 +494,7 @@ class _ResultRecommendationScreenState
                               vertical: 2,
                             ),
                             child: Text(
-                              'Batal',
+                              l10n.common.cancel,
                               style: context.text.labelSmall?.copyWith(
                                 color: context.colors.outline,
                               ),

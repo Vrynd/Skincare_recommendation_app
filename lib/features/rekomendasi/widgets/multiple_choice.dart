@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
 import 'package:recommendation_app/core/widgets/app_divider.dart';
@@ -120,8 +121,13 @@ class MultipleChoice<T> extends StatelessWidget {
                                     ),
                                   ),
                                   const SizedBox(width: 16),
-                                  const Expanded(
-                                    child: Text('Opsi Pilihan Masalah Kulit'),
+                                  Expanded(
+                                    child: Text(
+                                      context
+                                          .l10n
+                                          .recommendation
+                                          .multipleChoiceHint,
+                                    ),
                                   ),
                                 ],
                               ),

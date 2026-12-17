@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_colors.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
@@ -43,28 +44,35 @@ class HomeRecommendation extends StatelessWidget {
     return accents[hash % accents.length];
   }
 
-  String _formatDate(DateTime dt) {
-    final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'
-    ];
+  String _formatDate(DateTime dt, {required bool isEn}) {
+    final months = contextMonths(isEn);
     final day = dt.day.toString();
     final month = months[dt.month - 1];
     final year = dt.year;
     return '$day $month $year';
   }
 
+  List<String> contextMonths(bool isEn) => isEn
+      ? const [
+          'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+        ]
+      : const [
+          'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+          'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des',
+        ];
+
   void _tapToDelete(BuildContext context) {
     final auth = context.read<AuthProvider>();
     final userId = auth.currentUser?.idUser;
     if (userId == null) return;
+    final historyStrings = context.l10nRead.history;
 
     ConfirmSheet.show(
       context: context,
-      title: 'Hapus Riwayat',
-      description:
-          'Apakah Anda yakin ingin menghapus rekomendasi produk ini dari riwayat Anda?',
-      confirmText: 'Ya, Hapus',
+      title: historyStrings.deleteSheetTitle,
+      description: historyStrings.deleteSingleItemDesc,
+      confirmText: historyStrings.deleteConfirm,
       isDanger: true,
       icon: HugeIcons.strokeRoundedDelete02,
       onConfirm: () async {
@@ -137,7 +145,10 @@ class HomeRecommendation extends StatelessWidget {
                             ),
                             AppSeparator.small(),
                             Text(
-                              _formatDate(recommendation.createdAt),
+                              _formatDate(
+                                recommendation.createdAt,
+                                isEn: context.l10n.isEnglish,
+                              ),
                               style: context.text.bodyMedium?.copyWith(
                                 color: context.colors.outline,
                               ),

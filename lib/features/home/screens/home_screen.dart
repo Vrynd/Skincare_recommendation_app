@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
+import 'package:recommendation_app/core/localization/sections/home_strings.dart';
 import 'package:recommendation_app/core/routes/app_router.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bar.dart';
@@ -58,16 +60,16 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  String _getGreeting() {
+  String _getGreeting(HomeStrings homeStrings) {
     final hour = DateTime.now().hour;
     if (hour >= 5 && hour < 12) {
-      return 'Selamat pagi 👋';
+      return homeStrings.greetingMorning;
     } else if (hour >= 12 && hour < 15) {
-      return 'Selamat siang 🌤️';
+      return homeStrings.greetingAfternoon;
     } else if (hour >= 15 && hour < 18) {
-      return 'Selamat sore ⛅';
+      return homeStrings.greetingEvening;
     } else {
-      return 'Selamat malam 🌙';
+      return homeStrings.greetingNight;
     }
   }
 
@@ -130,6 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final homeStrings = context.l10n.home;
     final auth = context.watch<AuthProvider>();
     final user = auth.currentUser;
     if (user == null) {
@@ -144,7 +147,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return AppScaffold(
       backgroundColor: context.colors.lightBackground,
-      appBar: AppAppBar(title: _getGreeting(), scrollOffset: _scrollOffset),
+      appBar: AppAppBar(
+        title: _getGreeting(homeStrings),
+        scrollOffset: _scrollOffset,
+      ),
       body: SafeArea(
         top: false,
         bottom: false,
@@ -172,8 +178,8 @@ class _HomeScreenState extends State<HomeScreen> {
             Padding(
               padding: const EdgeInsets.only(left: 20, right: 20),
               child: AppTitleAction.none(
-                title: 'Daftar Produk',
-                subtitle: 'Koleksi sunscreen pilihan untuk perlindungan kulit harian Anda',
+                title: homeStrings.productListTitle,
+                subtitle: homeStrings.productListSubtitle,
               ),
             ),
             AppSpacing.v16,
@@ -219,7 +225,7 @@ class _ViewAllProductsButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Lihat Semua Produk',
+                context.l10n.home.viewAllProducts,
                 style: context.text.titleSmall?.copyWith(
                   color: context.colors.onSurface,
                   fontWeight: FontWeight.w600,

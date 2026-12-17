@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
 import 'package:recommendation_app/features/auth/provider/auth_provider.dart';
@@ -9,8 +10,9 @@ class AccountHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final auth = context.watch<AuthProvider>();
-    final fullName = auth.currentUser?.namaLengkap ?? 'Pengguna';
+    final fullName = auth.currentUser?.namaLengkap ?? l10n.common.guestUser;
     final initials = _getInitials(fullName);
 
     return Row(
@@ -19,7 +21,7 @@ class AccountHeader extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            'Akun Saya',
+            l10n.account.myAccount,
             style: context.text.headlineMedium?.copyWith(
               color: context.colors.onSurface,
               fontWeight: FontWeight.bold,

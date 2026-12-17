@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_colors.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
@@ -76,6 +77,9 @@ class RecommendationForm extends StatelessWidget {
     RecommendationProvider provider,
     RecommendationFormProvider formProvider,
   ) {
+    final l10n = context.l10n;
+    final recStrings = l10n.recommendation;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -83,10 +87,10 @@ class RecommendationForm extends StatelessWidget {
         // 01: Jenis Kulit
         SingleChoice<SkinTypeModel>(
           indexNumber: '01',
-          question: 'Apa jenis kulitmu?',
+          question: recStrings.qSkinType,
           options: provider.skinTypes,
           selectedOption: formProvider.selectedSkinType,
-          optionLabelBuilder: (type) => type.displayName,
+          optionLabelBuilder: (type) => type.localizedName(isEn: l10n.isEnglish),
           isLoading: provider.isLoading && provider.skinTypes.isEmpty,
           onOptionSelected: (type) {
             formProvider.setSelectedSkinType(type);
@@ -97,7 +101,7 @@ class RecommendationForm extends StatelessWidget {
         // 02: Masalah Kulit
         MultipleChoice<SkinConcernModel>(
           indexNumber: '02',
-          question: 'Apa masalah kulitmu saat ini? (Maksimal 2)',
+          question: recStrings.qSkinConcern,
           options: [
             _noneConcern,
             ...provider.skinConcerns,
@@ -114,7 +118,9 @@ class RecommendationForm extends StatelessWidget {
               formProvider.setSelectedSkinProblems(realConcerns);
             }
           },
-          optionLabelBuilder: (concern) => concern.displayName,
+          optionLabelBuilder: (concern) => concern.skinConcernId == 'none'
+              ? recStrings.noneConcernName
+              : concern.localizedName(isEn: l10n.isEnglish),
           isLoading: provider.isLoading && provider.skinConcerns.isEmpty,
         ),
         AppSpacing.v16,
@@ -122,11 +128,10 @@ class RecommendationForm extends StatelessWidget {
         // 03: Aktivitas
         SingleChoice<String>(
           indexNumber: '03',
-          question:
-              'Bagaimana kebiasaan aktivitas utamamu saat menggunakan sunscreen?',
+          question: recStrings.qRoutineActivity,
           options: _activities,
           selectedOption: formProvider.selectedActivity,
-          optionLabelBuilder: (activity) => activity,
+          optionLabelBuilder: recStrings.activityLabel,
           isLoading: provider.isLoading && provider.skinTypes.isEmpty,
           onOptionSelected: (activity) {
             formProvider.setSelectedActivity(activity);
@@ -138,7 +143,7 @@ class RecommendationForm extends StatelessWidget {
           AppSpacing.v16,
           SingleChoice<String>(
             indexNumber: '04',
-            question: 'Tekstur sunscreen seperti apa yang kamu sukai?',
+            question: recStrings.qTexture,
             options: formProvider.dynamicTextures,
             selectedOption: formProvider.selectedTexture,
             optionLabelBuilder: (texture) => texture,
@@ -147,19 +152,22 @@ class RecommendationForm extends StatelessWidget {
               formProvider.setSelectedTexture(texture);
             },
           ),
-          if (formProvider.selectedTextureDescription != null) ...[
+          if (formProvider.selectedTexture != null &&
+              recStrings
+                  .textureDescription(formProvider.selectedTexture!)
+                  .isNotEmpty) ...[
             AppSpacing.v12,
             _buildInfoBanner(
               context,
-              title: 'Tekstur ${formProvider.selectedTexture}',
-              description: formProvider.selectedTextureDescription!,
+              title: recStrings.textureInfoTitle(formProvider.selectedTexture!),
+              description:
+                  recStrings.textureDescription(formProvider.selectedTexture!),
             ),
           ],
           AppSpacing.v16,
           SingleChoice<String>(
             indexNumber: '05',
-            question:
-                'Bagaimana hasil akhir sunscreen pada wajah yang kamu inginkan?',
+            question: recStrings.qFinish,
             options: _finishes,
             selectedOption: formProvider.selectedFinish,
             optionLabelBuilder: (finish) => finish,
@@ -168,12 +176,16 @@ class RecommendationForm extends StatelessWidget {
               formProvider.setSelectedFinish(finish);
             },
           ),
-          if (formProvider.selectedFinishDescription != null) ...[
+          if (formProvider.selectedFinish != null &&
+              recStrings
+                  .finishDescription(formProvider.selectedFinish!)
+                  .isNotEmpty) ...[
             AppSpacing.v12,
             _buildInfoBanner(
               context,
-              title: 'Hasil Akhir ${formProvider.selectedFinish}',
-              description: formProvider.selectedFinishDescription!,
+              title: recStrings.finishInfoTitle(formProvider.selectedFinish!),
+              description:
+                  recStrings.finishDescription(formProvider.selectedFinish!),
             ),
           ],
         ],
@@ -196,6 +208,9 @@ class RecommendationForm extends StatelessWidget {
     HomeLocationProvider locationProvider,
     bool showUsageTimeForm,
   ) {
+    final l10n = context.l10n;
+    final recStrings = l10n.recommendation;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -207,10 +222,10 @@ class RecommendationForm extends StatelessWidget {
         // 01: Aktivitas Hari Ini
         SingleChoice<String>(
           indexNumber: '01',
-          question: 'Bagaimana rencanamu beraktivitas hari ini?',
+          question: recStrings.qTodayActivity,
           options: _activities,
           selectedOption: formProvider.selectedActivity,
-          optionLabelBuilder: (activity) => activity,
+          optionLabelBuilder: recStrings.activityLabel,
           isLoading: provider.isLoading && provider.skinTypes.isEmpty,
           onOptionSelected: (activity) {
             formProvider.setSelectedActivity(activity);
@@ -221,10 +236,10 @@ class RecommendationForm extends StatelessWidget {
         // 02: Jenis Kulit
         SingleChoice<SkinTypeModel>(
           indexNumber: '02',
-          question: 'Apa jenis kulitmu?',
+          question: recStrings.qSkinType,
           options: provider.skinTypes,
           selectedOption: formProvider.selectedSkinType,
-          optionLabelBuilder: (type) => type.displayName,
+          optionLabelBuilder: (type) => type.localizedName(isEn: l10n.isEnglish),
           isLoading: provider.isLoading && provider.skinTypes.isEmpty,
           onOptionSelected: (type) {
             formProvider.setSelectedSkinType(type);
@@ -235,7 +250,7 @@ class RecommendationForm extends StatelessWidget {
         // 03: Masalah Kulit
         MultipleChoice<SkinConcernModel>(
           indexNumber: '03',
-          question: 'Apa masalah kulitmu saat ini? (Maksimal 2)',
+          question: recStrings.qSkinConcern,
           options: [
             _noneConcern,
             ...provider.skinConcerns,
@@ -252,7 +267,9 @@ class RecommendationForm extends StatelessWidget {
               formProvider.setSelectedSkinProblems(realConcerns);
             }
           },
-          optionLabelBuilder: (concern) => concern.displayName,
+          optionLabelBuilder: (concern) => concern.skinConcernId == 'none'
+              ? recStrings.noneConcernName
+              : concern.localizedName(isEn: l10n.isEnglish),
           isLoading: provider.isLoading && provider.skinConcerns.isEmpty,
         ),
         AppSpacing.v16,
@@ -260,8 +277,7 @@ class RecommendationForm extends StatelessWidget {
         // 04: Hasil Akhir / Finish
         SingleChoice<String>(
           indexNumber: '04',
-          question:
-              'Bagaimana hasil akhir sunscreen pada wajah yang kamu inginkan?',
+          question: recStrings.qFinish,
           options: _finishes,
           selectedOption: formProvider.selectedFinish,
           optionLabelBuilder: (finish) => finish,
@@ -270,12 +286,16 @@ class RecommendationForm extends StatelessWidget {
             formProvider.setSelectedFinish(finish);
           },
         ),
-        if (formProvider.selectedFinishDescription != null) ...[
+        if (formProvider.selectedFinish != null &&
+            recStrings
+                .finishDescription(formProvider.selectedFinish!)
+                .isNotEmpty) ...[
           AppSpacing.v12,
           _buildInfoBanner(
             context,
-            title: 'Hasil Akhir ${formProvider.selectedFinish}',
-            description: formProvider.selectedFinishDescription!,
+            title: recStrings.finishInfoTitle(formProvider.selectedFinish!),
+            description:
+                recStrings.finishDescription(formProvider.selectedFinish!),
           ),
         ],
 
@@ -284,10 +304,10 @@ class RecommendationForm extends StatelessWidget {
           AppSpacing.v16,
           SingleChoice<String>(
             indexNumber: '05',
-            question: 'Kapan kamu akan menggunakan sunscreen ini besok?',
+            question: recStrings.qUsageTime,
             options: _usageTimes,
             selectedOption: formProvider.selectedUsageTime,
-            optionLabelBuilder: (time) => time,
+            optionLabelBuilder: recStrings.usageTimeLabel,
             isLoading: provider.isLoading && provider.skinTypes.isEmpty,
             onOptionSelected: (time) {
               formProvider.setSelectedUsageTime(time);
@@ -366,16 +386,22 @@ class RecommendationForm extends StatelessWidget {
     RecommendationFormProvider formProvider,
     HomeLocationProvider locationProvider,
   ) {
+    final l10n = context.l10n;
+    final recStrings = l10n.recommendation;
+    final homeStrings = l10n.home;
     final isCustom = formProvider.isCustomLocation;
     final hasNoGps = !isCustom &&
         (!locationProvider.hasPermissions ||
             locationProvider.currentPosition == null);
 
+    final readableAddress = homeStrings.localizeLocation(
+      locationProvider.readableAddress,
+    );
     final locationName = isCustom
-        ? (formProvider.customLocationName ?? 'Lokasi Pilihan')
+        ? (formProvider.customLocationName ?? recStrings.selectedLocationLabel)
         : (hasNoGps
-            ? '${locationProvider.readableAddress} • Ketuk untuk pilih kota'
-            : locationProvider.readableAddress);
+            ? '$readableAddress • ${recStrings.tapToSelectCity}'
+            : readableAddress);
 
     final isUvFailed = isCustom
         ? formProvider.isCustomUvError
@@ -402,7 +428,9 @@ class RecommendationForm extends StatelessWidget {
                     ? HugeIcons.strokeRoundedAlertCircle
                     : HugeIcons.strokeRoundedGps01),
             iconColor: hasNoGps ? AppColors.accentOrange : context.colors.primary,
-            title: isCustom ? 'Lokasi Pilihan' : 'Lokasi Saat Ini',
+            title: isCustom
+                ? recStrings.selectedLocationLabel
+                : recStrings.currentLocationLabel,
             subtitle: locationName,
             onTap: () => LocationSelectorSheet.show(context),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -422,10 +450,14 @@ class RecommendationForm extends StatelessWidget {
                 iconColor: isUvFailed
                     ? context.colors.error
                     : (riskLevel?.color ?? AppColors.accentOrange),
-                title: 'Kategori Risiko',
+                title: recStrings.riskCategoryLabel,
                 value: formProvider.isLoadingCustomLocation
-                    ? 'Memuat...'
-                    : (isUvFailed ? 'Layanan Gagal' : (riskLevel?.name ?? '-')),
+                    ? recStrings.loadingText
+                    : (isUvFailed
+                        ? recStrings.serviceFailedText
+                        : (riskLevel != null
+                            ? homeStrings.uvRiskName(riskLevel)
+                            : '-')),
                 valueColor: isUvFailed ? context.colors.error : riskLevel?.color,
                 trailing: formProvider.isLoadingCustomLocation
                     ? const SizedBox(
@@ -440,11 +472,11 @@ class RecommendationForm extends StatelessWidget {
               AppTile.modern(
                 icon: HugeIcons.strokeRoundedSun02,
                 iconColor: isUvFailed ? context.colors.error : AppColors.accentAmber,
-                title: 'Nilai Indeks UV',
+                title: recStrings.uvIndexValueLabel,
                 value: formProvider.isLoadingCustomLocation
-                    ? 'Memuat...'
+                    ? recStrings.loadingText
                     : (isUvFailed
-                        ? 'Tidak Tersedia'
+                        ? recStrings.unavailableText
                         : (uvVal != null ? uvVal.toStringAsFixed(1) : '-')),
                 valueColor: isUvFailed
                     ? context.colors.error
@@ -466,9 +498,8 @@ class RecommendationForm extends StatelessWidget {
           AppSpacing.v12,
           _buildInfoBanner(
             context,
-            title: 'Layanan Indeks UV Terganggu',
-            description:
-                'Gagal mengambil data indeks UV dari satelit/layanan cuaca. Silakan periksa jaringan internet atau coba beberapa saat lagi.',
+            title: recStrings.uvErrorBannerTitle,
+            description: recStrings.uvErrorBannerDesc,
           ),
         ],
       ],

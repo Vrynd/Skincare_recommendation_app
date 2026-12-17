@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bottom_sheet.dart';
 import 'package:recommendation_app/core/widgets/app_radius.dart';
@@ -101,7 +102,7 @@ class _LocationSelectorSheetState extends State<LocationSelectorSheet> {
           children: [
             Expanded(
               child: Text(
-                'Pilih Lokasi Proteksi UV',
+                context.l10n.recommendation.locSheetTitle,
                 style: context.text.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: context.colors.onSurface,
@@ -128,7 +129,7 @@ class _LocationSelectorSheetState extends State<LocationSelectorSheet> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'Pakai GPS',
+                        context.l10n.recommendation.useGps,
                         style: context.text.labelSmall?.copyWith(
                           color: context.colors.primary,
                           fontWeight: FontWeight.bold,
@@ -142,7 +143,7 @@ class _LocationSelectorSheetState extends State<LocationSelectorSheet> {
         ),
         AppSpacing.v4,
         Text(
-          'Cari kota tujuan untuk menyesuaikan target proteksi sunscreen.',
+          context.l10n.recommendation.locSheetDesc,
           style: context.text.bodySmall?.copyWith(
             color: context.colors.outline,
             height: 1.4,
@@ -163,7 +164,7 @@ class _LocationSelectorSheetState extends State<LocationSelectorSheet> {
             controller: _searchController,
             style: context.text.bodyMedium,
             decoration: InputDecoration(
-              hintText: 'Cari nama kota atau kabupaten...',
+              hintText: context.l10n.recommendation.locSearchHint,
               hintStyle: context.text.bodyMedium?.copyWith(
                 color: context.colors.outline,
               ),
@@ -202,8 +203,8 @@ class _LocationSelectorSheetState extends State<LocationSelectorSheet> {
         // ── Label Daftar Kota ─────────────────────────────────────────
         Text(
           _searchController.text.trim().isEmpty
-              ? 'KOTA POPULER DI INDONESIA'
-              : 'HASIL PENCARIAN',
+              ? context.l10n.recommendation.locPopularCities
+              : context.l10n.recommendation.locSearchResults,
           style: context.text.labelSmall?.copyWith(
             color: context.colors.outline,
             fontWeight: FontWeight.bold,
@@ -219,7 +220,7 @@ class _LocationSelectorSheetState extends State<LocationSelectorSheet> {
                   child: Padding(
                     padding: const EdgeInsets.all(24.0),
                     child: Text(
-                      'Kota tidak ditemukan. Coba ketik nama kota lain.',
+                      context.l10n.recommendation.locNotFound,
                       style: context.text.bodySmall?.copyWith(
                         color: context.colors.outline,
                       ),

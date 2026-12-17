@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bottom_sheet.dart';
 import 'package:recommendation_app/core/widgets/app_radius.dart';
@@ -103,6 +104,8 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final homeStrings = context.l10n.home;
+    final commonStrings = context.l10n.common;
     final matchingCount = _draft.apply(widget.allProducts).length;
 
     return Column(
@@ -116,7 +119,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
-                'Filter Produk',
+                homeStrings.filterSheetTitle,
                 style: context.text.titleLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: context.colors.onSurface,
@@ -136,7 +139,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(
-                    'Reset',
+                    commonStrings.reset,
                     style: context.text.bodyMedium?.copyWith(
                       color: context.colors.primary,
                       fontWeight: FontWeight.w600,
@@ -160,13 +163,13 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _FilterSection(
-                  title: 'Urutkan',
+                  title: homeStrings.filterSortBy,
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: ProductSortOption.values.map((option) {
                       return _FilterChipButton(
-                        label: option.label,
+                        label: homeStrings.productSortLabel(option),
                         isSelected: _draft.sortBy == option,
                         onTap: () {
                           setState(() {
@@ -179,13 +182,15 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                 ),
                 AppSpacing.v20,
                 _FilterSection(
-                  title: 'Minimal SPF',
+                  title: homeStrings.filterMinSpf,
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: _spfOptions.map((option) {
                       return _FilterChipButton(
-                        label: option.label,
+                        label: option.value == null
+                            ? commonStrings.allCategory
+                            : option.label,
                         isSelected: _draft.minSpf == option.value,
                         onTap: () {
                           setState(() {
@@ -200,13 +205,15 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                 ),
                 AppSpacing.v20,
                 _FilterSection(
-                  title: 'Tingkat PA',
+                  title: homeStrings.filterPaGrade,
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: _paOptions.map((option) {
                       return _FilterChipButton(
-                        label: option.label,
+                        label: option.value == null
+                            ? commonStrings.allCategory
+                            : option.label,
                         isSelected: _draft.paGrade == option.value,
                         onTap: () {
                           setState(() {
@@ -222,7 +229,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                 if (_availableTextures.isNotEmpty) ...[
                   AppSpacing.v20,
                   _FilterSection(
-                    title: 'Tekstur',
+                    title: homeStrings.filterTexture,
                     child: Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -239,7 +246,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                 if (_availableFinishes.isNotEmpty) ...[
                   AppSpacing.v20,
                   _FilterSection(
-                    title: 'Hasil Akhir',
+                    title: homeStrings.filterFinish,
                     child: Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -289,7 +296,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                 height: 50,
                 child: Center(
                   child: Text(
-                    'Tampilkan $matchingCount Produk',
+                    homeStrings.showMatchingProducts(matchingCount),
                     style: context.text.titleMedium?.copyWith(
                       color: context.colors.surface,
                       fontWeight: FontWeight.w600,

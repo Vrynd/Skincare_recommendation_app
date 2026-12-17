@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
 import 'package:recommendation_app/core/widgets/app_radius.dart';
@@ -12,6 +13,7 @@ class FloatingDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final navProvider = context.watch<NavigationProvider>();
+    final l10n = context.l10n.common;
     final currentIndex = navProvider.currentIndex;
 
     return AppContainer(
@@ -44,7 +46,7 @@ class FloatingDock extends StatelessWidget {
             index: 0,
             currentIndex: currentIndex,
             icon: HugeIcons.strokeRoundedHome01,
-            label: 'Home',
+            label: l10n.navHome,
             onTap: () => navProvider.changeIndex(0),
           ),
           _buildDockItem(
@@ -52,7 +54,7 @@ class FloatingDock extends StatelessWidget {
             index: 1,
             currentIndex: currentIndex,
             icon: HugeIcons.strokeRoundedTransactionHistory,
-            label: 'Riwayat',
+            label: l10n.navHistory,
             onTap: () => navProvider.changeIndex(1),
           ),
           _buildDockItem(
@@ -60,7 +62,7 @@ class FloatingDock extends StatelessWidget {
             index: 2,
             currentIndex: currentIndex,
             icon: HugeIcons.strokeRoundedAccountSetting02,
-            label: 'Akun Saya',
+            label: l10n.navAccount,
             onTap: () => navProvider.changeIndex(2),
           ),
         ],

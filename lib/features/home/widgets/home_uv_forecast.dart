@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/features/home/models/home_uv_data.dart';
 import 'package:recommendation_app/features/home/models/uv_risk_level.dart';
@@ -22,7 +23,7 @@ class HomeUVForecast extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Prakiraan Hari Ini',
+          context.l10n.home.uvForecastTitle,
           style: context.text.titleSmall?.copyWith(
             color: context.colors.surface.withValues(alpha: 0.8),
             fontWeight: FontWeight.w600,

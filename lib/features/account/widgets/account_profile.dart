@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/widgets/app_radius.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
@@ -129,7 +130,7 @@ class _StatusSection extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            'Status Akun',
+            context.l10n.account.accountStatusLabel,
             style: context.text.bodyMedium?.copyWith(
               color: context.colors.onSurfaceVariant.withValues(alpha: 0.8),
               fontWeight: FontWeight.w500,

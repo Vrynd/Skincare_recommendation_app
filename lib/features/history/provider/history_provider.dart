@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:recommendation_app/core/localization/sections/history_strings.dart';
 import 'package:recommendation_app/features/history/models/history_item.dart';
 import 'package:recommendation_app/features/history/service/history_service.dart';
 
@@ -57,43 +58,41 @@ class HistoryProvider extends ChangeNotifier {
   }
 
   /// Mengelompokkan riwayat yang sedang ditampilkan (lazy load) berdasarkan Hari (Bahasa Indonesia)
-  Map<String, List<HistoryItem>> get groupedHistory {
+  Map<String, List<HistoryItem>> get groupedHistory =>
+      getGroupedHistory(isEn: false);
+
+  Map<String, List<HistoryItem>> getGroupedHistory({required bool isEn}) {
     final Map<String, List<HistoryItem>> groups = {};
-    
+    final strings = HistoryStrings(isEn: isEn);
+
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
 
-    const List<String> daysFull = [
-      'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
-    ];
-    
-    const List<String> monthsFull = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-    ];
+    final daysFull = strings.dayNames;
+    final monthsFull = strings.monthNames;
 
     for (final item in displayedHistoryItems) {
       final date = item.createdAt;
       final localDate = DateTime(date.year, date.month, date.day);
-      
+
       String key;
       if (localDate == today) {
-        key = 'Hari Ini';
+        key = strings.today;
       } else if (localDate == yesterday) {
-        key = 'Kemarin';
+        key = strings.yesterday;
       } else {
         final dayName = daysFull[date.weekday - 1];
         final monthName = monthsFull[date.month - 1];
         key = '$dayName, ${date.day} $monthName ${date.year}';
       }
-      
+
       if (!groups.containsKey(key)) {
         groups[key] = [];
       }
       groups[key]!.add(item);
     }
-    
+
     return groups;
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/widgets/app_button.dart';
 import 'package:recommendation_app/core/widgets/app_radius.dart';
 import 'package:recommendation_app/core/widgets/app_spacing.dart';
@@ -33,6 +34,7 @@ class RegisterForm extends StatelessWidget with AuthValidator {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n.auth;
     final errorMessage = context.watch<AuthProvider>().errorMessage;
 
     return Form(
@@ -42,28 +44,28 @@ class RegisterForm extends StatelessWidget with AuthValidator {
         children: [
           AppTextField(
             controller: fullNameController,
-            label: 'Nama Lengkap',
-            hintText: 'Masukkan nama lengkap Anda',
+            label: l10n.fullNameLabel,
+            hintText: l10n.fullNameHint,
             prefixIcon: HugeIcons.strokeRoundedUser,
-            validator: validateFullName,
+            validator: (value) => validateFullName(value, strings: l10n),
           ),
           AppSpacing.v20,
           AppTextField(
             controller: emailController,
-            label: 'Email',
-            hintText: 'Masukkan email Anda',
+            label: l10n.emailLabel,
+            hintText: l10n.emailHint,
             keyboardType: TextInputType.emailAddress,
             prefixIcon: HugeIcons.strokeRoundedMail01,
-            validator: validateEmail,
+            validator: (value) => validateEmail(value, strings: l10n),
           ),
           AppSpacing.v20,
           AppTextField(
             controller: passwordController,
-            label: 'Kata Sandi',
-            hintText: 'Kata sandi minimal 8 karakter',
+            label: l10n.passwordLabel,
+            hintText: l10n.passwordHint,
             isPassword: true,
             prefixIcon: HugeIcons.strokeRoundedLockKey,
-            validator: validatePassword,
+            validator: (value) => validatePassword(value, strings: l10n),
           ),
           if (errorMessage != null) ...[
             AppSpacing.v20,
@@ -71,16 +73,16 @@ class RegisterForm extends StatelessWidget with AuthValidator {
           ],
           AppSpacing.v32,
           AppButton.primary(
-            title: 'Register',
+            title: l10n.registerButton,
             borderRadius: AppRadius.br32,
             isLoading: isLoading,
             onTap: isLoading ? null : onRegisterTap,
           ),
           AppSpacing.v32,
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             child: AuthSocialDivider(
-              label: 'atau register dengan',
+              label: l10n.orRegisterWith,
             ),
           ),
           AppSpacing.v32,

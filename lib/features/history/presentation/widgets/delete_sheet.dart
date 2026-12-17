@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bottom_sheet.dart';
 import 'package:recommendation_app/core/widgets/app_button.dart';
@@ -10,7 +11,7 @@ class DeleteSheet extends StatefulWidget {
   final String title;
   final String description;
   final String confirmText;
-  final String cancelText;
+  final String? cancelText;
   final FutureOr<void> Function() onConfirm;
   final VoidCallback? onCancel;
   final bool isDanger;
@@ -22,7 +23,7 @@ class DeleteSheet extends StatefulWidget {
     required this.title,
     required this.description,
     required this.confirmText,
-    this.cancelText = 'Batal',
+    this.cancelText,
     required this.onConfirm,
     this.onCancel,
     this.isDanger = false,
@@ -35,7 +36,7 @@ class DeleteSheet extends StatefulWidget {
     required String title,
     required String description,
     required String confirmText,
-    String cancelText = 'Batal',
+    String? cancelText,
     required FutureOr<void> Function() onConfirm,
     VoidCallback? onCancel,
     bool isDanger = false,
@@ -88,7 +89,7 @@ class _ConfirmSheetState extends State<DeleteSheet> {
           children: [
             Expanded(
               child: AppButton.outline(
-                title: widget.cancelText,
+                title: widget.cancelText ?? context.l10n.common.cancel,
                 onTap: _isLoading
                     ? null
                     : () {

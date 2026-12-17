@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
 import 'package:recommendation_app/core/widgets/app_spacing.dart';
@@ -87,7 +88,7 @@ class AppNavigation extends StatelessWidget implements PreferredSizeWidget {
       final state = GoRouterState.of(context);
       final name = state.name;
       if (name != null && name.isNotEmpty) {
-        return _formatRouteName(name);
+        return _formatRouteName(context, name);
       }
       final path = state.matchedLocation;
       if (path.isNotEmpty && path != '/') {
@@ -95,7 +96,7 @@ class AppNavigation extends StatelessWidget implements PreferredSizeWidget {
             .split('/')
             .lastWhere((e) => e.isNotEmpty, orElse: () => '');
         if (lastSegment.isNotEmpty) {
-          return _formatRouteName(lastSegment);
+          return _formatRouteName(context, lastSegment);
         }
       }
     } catch (_) {
@@ -113,9 +114,9 @@ class AppNavigation extends StatelessWidget implements PreferredSizeWidget {
           .split('/')
           .lastWhere((e) => e.isNotEmpty, orElse: () => '');
       if (lastSegment.isNotEmpty) {
-        return _formatRouteName(lastSegment);
+        return _formatRouteName(context, lastSegment);
       }
-      return _formatRouteName(cleanName);
+      return _formatRouteName(context, cleanName);
     }
 
     // 3. Fallback: Ekstraksi dinamis dari tipe kelas widget halaman terdekat (Screen / Page)
@@ -140,25 +141,36 @@ class AppNavigation extends StatelessWidget implements PreferredSizeWidget {
       } else if (name.endsWith('Page')) {
         name = name.substring(0, name.length - 4);
       }
-      return _formatRouteName(name);
+      return _formatRouteName(context, name);
     }
 
-    return 'Halaman';
+    return context.l10n.common.routeTitle('');
   }
 
-  String _formatRouteName(String name) {
-    // 1. Kamus penerjemahan judul halaman ke Bahasa Indonesia
+  String _formatRouteName(BuildContext context, String name) {
+    final isEn = context.l10n.isEnglish;
     final normalized = name.toLowerCase().replaceAll(RegExp(r'[-_\s]'), '');
-    const translations = {
-      'createrecommendation': 'Buat Rekomendasi',
-      'home': 'Beranda',
-      'login': 'Masuk',
-      'register': 'Daftar',
-      'forgotpassword': 'Lupa Kata Sandi',
-      'navigation': 'Navigasi',
-      'history': 'Riwayat',
-      'analytics': 'Statistik',
-    };
+    final translations = isEn
+        ? const {
+            'createrecommendation': 'Create Recommendation',
+            'home': 'Home',
+            'login': 'Sign In',
+            'register': 'Register',
+            'forgotpassword': 'Forgot Password',
+            'navigation': 'Navigation',
+            'history': 'History',
+            'analytics': 'Analytics',
+          }
+        : const {
+            'createrecommendation': 'Buat Rekomendasi',
+            'home': 'Beranda',
+            'login': 'Masuk',
+            'register': 'Daftar',
+            'forgotpassword': 'Lupa Kata Sandi',
+            'navigation': 'Navigasi',
+            'history': 'Riwayat',
+            'analytics': 'Statistik',
+          };
 
     if (translations.containsKey(normalized)) {
       return translations[normalized]!;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_spacing.dart';
 import 'package:recommendation_app/features/home/provider/home_location_provider.dart';
@@ -18,7 +19,7 @@ class HomeLocation extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         child: _LocationContent(
-          location: provider.readableAddress,
+          location: context.l10n.home.localizeLocation(provider.readableAddress),
           isLoading: provider.isLoading,
         ),
       ),

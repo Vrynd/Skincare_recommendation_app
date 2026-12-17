@@ -1,3 +1,4 @@
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/utils/product_asset_util.dart';
 import 'package:flutter/material.dart';
 import 'package:recommendation_app/core/themes/app_colors.dart';
@@ -87,6 +88,7 @@ class _UserOwnedSunscreenSheetState extends State<UserOwnedSunscreenSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final recStrings = context.l10n.recommendation;
     final products = _currentDisplayProducts;
     final isSearching = _searchQuery.isNotEmpty;
 
@@ -95,7 +97,7 @@ class _UserOwnedSunscreenSheetState extends State<UserOwnedSunscreenSheet> {
       children: [
         // ── Judul & Keterangan (Fixed) ──────────────────────────────────
         Text(
-          'Pilih Sunscreen yang Anda Miliki',
+          recStrings.ownedSheetTitle,
           style: context.text.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
             color: context.colors.onSurface,
@@ -103,7 +105,7 @@ class _UserOwnedSunscreenSheetState extends State<UserOwnedSunscreenSheet> {
         ),
         AppSpacing.v4,
         Text(
-          'Pilih sunscreen yang Anda miliki di rumah untuk mengetahui tingkat kecocokannya dengan kondisi kulit dan cuaca hari ini.',
+          recStrings.ownedSheetDesc,
           style: context.text.bodySmall?.copyWith(
             color: context.colors.outline,
             height: 1.4,
@@ -124,7 +126,7 @@ class _UserOwnedSunscreenSheetState extends State<UserOwnedSunscreenSheet> {
             controller: _searchController,
             style: context.text.bodyMedium,
             decoration: InputDecoration(
-              hintText: 'Cari merk atau nama produk sunscreen...',
+              hintText: recStrings.ownedSearchHint,
               hintStyle: context.text.bodyMedium?.copyWith(
                 color: context.colors.outline,
               ),
@@ -155,8 +157,8 @@ class _UserOwnedSunscreenSheetState extends State<UserOwnedSunscreenSheet> {
           children: [
             Text(
               isSearching
-                  ? 'HASIL PENCARIAN (${products.length})'
-                  : 'PILIHAN SUNSCREEN (${products.length})',
+                  ? recStrings.ownedSearchCount(products.length)
+                  : recStrings.ownedOptionsCount(products.length),
               style: context.text.labelSmall?.copyWith(
                 color: context.colors.outline,
                 fontWeight: FontWeight.bold,
@@ -174,7 +176,7 @@ class _UserOwnedSunscreenSheetState extends State<UserOwnedSunscreenSheet> {
                   child: Padding(
                     padding: const EdgeInsets.all(24.0),
                     child: Text(
-                      'Sunscreen tidak ditemukan.\nCoba ketik kata kunci merk lainnya.',
+                      recStrings.ownedNotFound,
                       style: context.text.bodySmall?.copyWith(
                         color: context.colors.outline,
                       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/widgets/app_button.dart';
 import 'package:recommendation_app/core/widgets/app_radius.dart';
 import 'package:recommendation_app/core/widgets/app_spacing.dart';
@@ -38,6 +39,7 @@ class LoginForm extends StatelessWidget with AuthValidator {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n.auth;
     final errorMessage = context.watch<AuthProvider>().errorMessage;
 
     return Form(
@@ -47,20 +49,20 @@ class LoginForm extends StatelessWidget with AuthValidator {
         children: [
           AppTextField(
             controller: emailController,
-            label: 'Email',
-            hintText: 'Masukkan email Anda',
+            label: l10n.emailLabel,
+            hintText: l10n.emailHint,
             keyboardType: TextInputType.emailAddress,
             prefixIcon: HugeIcons.strokeRoundedMail01,
-            validator: validateEmail,
+            validator: (value) => validateEmail(value, strings: l10n),
           ),
           AppSpacing.v20,
           AppTextField(
             controller: passwordController,
-            label: 'Kata Sandi',
-            hintText: 'Kata sandi minimal 8 karakter',
+            label: l10n.passwordLabel,
+            hintText: l10n.passwordHint,
             isPassword: true,
             prefixIcon: HugeIcons.strokeRoundedLockKey,
-            validator: validatePassword,
+            validator: (value) => validatePassword(value, strings: l10n),
           ),
           AppSpacing.v24,
           AuthRemember(
@@ -74,16 +76,16 @@ class LoginForm extends StatelessWidget with AuthValidator {
           ],
           AppSpacing.v24,
           AppButton.primary(
-            title: 'Log In',
+            title: l10n.loginButton,
             borderRadius: AppRadius.br32,
             isLoading: isLoading,
             onTap: isLoading ? null : onLoginTap,
           ),
           AppSpacing.v32,
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             child: AuthSocialDivider(
-              label: 'atau login dengan',
+              label: l10n.orLoginWith,
             ),
           ),
           AppSpacing.v32,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bottom_sheet.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
@@ -75,19 +76,22 @@ class _SessionSummarySheetState extends State<SessionSummarySheet> {
       );
     }
 
+    final l10n = context.l10n;
+    final recStrings = l10n.recommendation;
+
     if (_details == null) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         spacing: 16,
         children: [
           Text(
-            'Gagal Memuat Konteks',
+            recStrings.summaryErrorTitle,
             style: context.text.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
           Text(
-            'Konteks rekomendasi ini tidak dapat ditemukan.',
+            recStrings.summaryErrorDesc,
             style: context.text.bodyMedium?.copyWith(
               color: context.colors.outline,
             ),
@@ -105,13 +109,17 @@ class _SessionSummarySheetState extends State<SessionSummarySheet> {
 
     final skinDisplay = SkinTypeModel.getDisplay(
       (session['skin_types'] ?? {})['skin_type_name'] as String?,
+      isEn: l10n.isEnglish,
     );
 
     final concernDisplay = concerns.isEmpty
         ? '-'
         : concerns.length <= 1
-            ? SkinConcernModel.getDisplay(concerns.first)
-            : '${SkinConcernModel.getDisplay(concerns.first)}, ...';
+            ? SkinConcernModel.getDisplay(
+                concerns.first,
+                isEn: l10n.isEnglish,
+              )
+            : '${SkinConcernModel.getDisplay(concerns.first, isEn: l10n.isEnglish)}, ...';
 
     final rawFinish = session['finish_preference'] as String?;
     final finishDisplay = const {
@@ -124,17 +132,21 @@ class _SessionSummarySheetState extends State<SessionSummarySheet> {
     final uvStr = uvDisplay(
       session['uv_index'],
       session['uv_risk_level'] as String?,
+      isEn: l10n.isEnglish,
     );
     final loc = session['location_name'] as String?;
     final locDisplay = loc != null && loc.isNotEmpty ? loc : '-';
-    final allergyStr = allergyDisplay(session['allergy_status'] as String?);
+    final allergyStr = allergyDisplay(
+      session['allergy_status'] as String?,
+      isEn: l10n.isEnglish,
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Parameter Rekomendasi',
+          recStrings.summaryTitle,
           style: context.text.headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
             color: context.colors.onSurface,
@@ -143,7 +155,7 @@ class _SessionSummarySheetState extends State<SessionSummarySheet> {
         ),
         AppSpacing.v4,
         Text(
-          'Kondisi kulit dan faktor lingkungan Anda saat mencari rekomendasi ini',
+          recStrings.summarySubtitle,
           style: context.text.bodyMedium?.copyWith(
             color: context.colors.onSurface.withValues(alpha: 0.6),
           ),
@@ -155,12 +167,12 @@ class _SessionSummarySheetState extends State<SessionSummarySheet> {
           padding: EdgeInsets.zero,
           child: Column(
             children: [
-              summaryTile(0, skinDisplay),
-              summaryTile(1, concernDisplay),
-              summaryTile(2, finishDisplay),
-              summaryTile(3, uvStr),
-              summaryTile(4, locDisplay),
-              summaryTile(5, allergyStr),
+              summaryTile(0, skinDisplay, isEn: l10n.isEnglish),
+              summaryTile(1, concernDisplay, isEn: l10n.isEnglish),
+              summaryTile(2, finishDisplay, isEn: l10n.isEnglish),
+              summaryTile(3, uvStr, isEn: l10n.isEnglish),
+              summaryTile(4, locDisplay, isEn: l10n.isEnglish),
+              summaryTile(5, allergyStr, isEn: l10n.isEnglish),
             ],
           ),
         ),
@@ -173,7 +185,7 @@ class _SessionSummarySheetState extends State<SessionSummarySheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Bahan yang Dihindari',
+                  recStrings.avoidedIngredientsTitle,
                   style: context.text.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),

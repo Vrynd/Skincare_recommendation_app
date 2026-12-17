@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/routes/app_router.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_empty_state.dart';
@@ -100,13 +101,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     size: 22,
                   ),
                 ),
-                const Expanded(
+                Expanded(
                   child: Center(
                     child: AppEmptyState(
                       icon: HugeIcons.strokeRoundedAlertCircle,
-                      title: 'Produk Tidak Ditemukan',
-                      description:
-                          'Informasi produk sunscreen tidak dapat ditemukan saat ini.',
+                      title: context.l10n.home.detailNotFoundTitle,
+                      description: context.l10n.home.detailNotFoundDesc,
                     ),
                   ),
                 ),

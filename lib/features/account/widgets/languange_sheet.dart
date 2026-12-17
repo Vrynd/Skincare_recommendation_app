@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bottom_sheet.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
@@ -32,16 +33,17 @@ class LanguangeSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n.account;
     final List<Map<String, dynamic>> options = [
       {
-        'title': 'Bahasa Indonesia',
-        'subtitle': 'Gunakan Bahasa Indonesia sebagai bahasa utama',
+        'title': l10n.langIdTitle,
+        'subtitle': l10n.langIdSubtitle,
         'value': 'Indonesia',
         'icon': HugeIcons.strokeRoundedTranslation,
       },
       {
-        'title': 'English',
-        'subtitle': 'Use English as your primary language',
+        'title': l10n.langEnTitle,
+        'subtitle': l10n.langEnSubtitle,
         'value': 'English',
         'icon': HugeIcons.strokeRoundedGlobal,
       },
@@ -58,13 +60,13 @@ class LanguangeSheet extends StatelessWidget {
           spacing: 8,
           children: [
             Text(
-              'Pilih Bahasa',
+              l10n.languageSheetTitle,
               style: context.text.titleLarge?.copyWith(
                 color: context.colors.onSurface,
               ),
             ),
             Text(
-              'Pilih bahasa yang paling nyaman untuk Anda gunakan di dalam aplikasi.',
+              l10n.languageSheetDesc,
               style: context.text.bodyMedium?.copyWith(
                 color: context.colors.outline,
               ),

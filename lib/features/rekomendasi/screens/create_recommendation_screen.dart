@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/routes/app_router.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bar.dart';
@@ -65,12 +66,13 @@ class _CreateRecommendationScreenState
   }
 
   Future<void> _tapToRecommendation() async {
+    final recStrings = context.l10nRead.recommendation;
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.currentUser?.idUser;
     if (userId == null) {
       AppSnackBar.showError(
         context,
-        'Sesi pengguna tidak ditemukan. Silakan login kembali.',
+        recStrings.sessionMissing,
       );
       return;
     }
@@ -81,7 +83,7 @@ class _CreateRecommendationScreenState
     if (!formProvider.isFormValid) {
       AppSnackBar.showError(
         context,
-        'Silakan lengkapi semua pilihan formulir terlebih dahulu.',
+        recStrings.incompleteForm,
       );
       return;
     }
@@ -93,20 +95,20 @@ class _CreateRecommendationScreenState
       if (formProvider.isCustomLocation && formProvider.isLoadingCustomLocation) {
         AppSnackBar.showError(
           context,
-          'Sedang memuat data cuaca kota tujuan... Coba lagi sebentar.',
+          recStrings.loadingCustomWeather,
         );
         return;
       } else if (!formProvider.isCustomLocation && locationProvider.isLoading) {
         AppSnackBar.showError(
           context,
-          'Menunggu data lokasi GPS... Coba lagi sebentar.',
+          recStrings.waitingGps,
         );
         return;
       } else if (!formProvider.isCustomLocation &&
           (locationProvider.currentPosition == null || !locationProvider.hasPermissions)) {
         AppSnackBar.showError(
           context,
-          'Izin akses lokasi tidak aktif. Silakan pilih lokasi tujuan secara manual untuk melanjutkan.',
+          recStrings.locationPermissionBlocked,
         );
         LocationSelectorSheet.show(context);
         return;
@@ -119,7 +121,7 @@ class _CreateRecommendationScreenState
       if (isUvFailed) {
         AppSnackBar.showError(
           context,
-          'Layanan indeks UV sedang tidak dapat diakses. Rekomendasi hari ini tidak dapat dilanjutkan.',
+          recStrings.uvServiceUnavailable,
         );
         return;
       }
@@ -158,7 +160,7 @@ class _CreateRecommendationScreenState
       formProvider.resetForm();
       AppSnackBar.showSuccess(
         context,
-        'Rekomendasi berhasil dibuat berdasarkan analisis kulit Anda.',
+        recStrings.recommendationCreated,
       );
       // Arahkan pengguna ke layar hasil rekomendasi
       context.pushReplacement(
@@ -167,7 +169,7 @@ class _CreateRecommendationScreenState
     } else {
       AppSnackBar.showError(
         context,
-        provider.errorMessage ?? 'Gagal menyimpan rekomendasi.',
+        provider.errorMessage ?? recStrings.saveFailed,
       );
     }
   }
@@ -215,7 +217,7 @@ class _CreateRecommendationScreenState
                     ),
                     AppSpacing.h8,
                     Text(
-                      'Cari Produk',
+                      context.l10n.recommendation.tabRoutine,
                       style: context.text.bodyMedium!.copyWith(
                         fontWeight: selectedIndex == 0
                             ? FontWeight.w700
@@ -256,7 +258,7 @@ class _CreateRecommendationScreenState
                     ),
                     AppSpacing.h8,
                     Text(
-                      'Hari Ini',
+                      context.l10n.recommendation.tabToday,
                       style: context.text.bodyMedium!.copyWith(
                         fontWeight: selectedIndex == 1
                             ? FontWeight.w700
@@ -278,13 +280,14 @@ class _CreateRecommendationScreenState
 
   @override
   Widget build(BuildContext context) {
+    final recStrings = context.l10n.recommendation;
     final provider = context.watch<RecommendationProvider>();
     final formProvider = context.watch<RecommendationFormProvider>();
 
     return AppScaffold(
       backgroundColor: context.colors.lightBackground,
       appBar: AppAppBar(
-        title: 'Rekomendasi',
+        title: recStrings.screenTitle,
         scrollOffset: _scrollOffset,
         leadingWidth: 66,
         leading: Padding(
@@ -330,13 +333,13 @@ class _CreateRecommendationScreenState
         ),
       ),
       bottomNavigationBar: AppDockSheet(
-        title: 'Yakin data sudah benar?',
+        title: recStrings.confirmTitle,
         description: formProvider.isRoutineMode
-            ? 'Pastikan preferensi pencarian rekomendasi produk terisi dengan valid.'
-            : 'Pastikan data aktivitas dan preferensi hari ini sudah sesuai.',
+            ? recStrings.confirmDescRoutine
+            : recStrings.confirmDescToday,
         buttonTitle: formProvider.isRoutineMode
-            ? 'Cari Rekomendasi'
-            : 'Dapatkan Rekomendasi Hari Ini',
+            ? recStrings.confirmBtnRoutine
+            : recStrings.confirmBtnToday,
         switchValue: formProvider.isConfirmed,
         isButtonLoading: provider.isSubmitting,
         onSwitchChanged: (value) {
@@ -346,8 +349,8 @@ class _CreateRecommendationScreenState
               formProvider.isTodayMode &&
                       formProvider.isNight &&
                       formProvider.selectedUsageTime == null
-                  ? 'Silakan pilih waktu penggunaan sunscreen terlebih dahulu.'
-                  : 'Silakan lengkapi semua pilihan formulir terlebih dahulu.',
+                  ? recStrings.selectUsageTimeFirst
+                  : recStrings.incompleteForm,
             );
             return;
           }
@@ -357,7 +360,7 @@ class _CreateRecommendationScreenState
               (loc.currentPosition == null || !loc.hasPermissions)) {
             AppSnackBar.showError(
               context,
-              'Izin akses lokasi tidak aktif. Silakan pilih lokasi tujuan secara manual untuk melanjutkan.',
+              recStrings.locationPermissionBlocked,
             );
             LocationSelectorSheet.show(context);
             return;
@@ -370,7 +373,7 @@ class _CreateRecommendationScreenState
           if (formProvider.isTodayMode && isUvFailed) {
             AppSnackBar.showError(
               context,
-              'Layanan indeks UV sedang tidak dapat diakses. Rekomendasi hari ini tidak dapat dilanjutkan.',
+              recStrings.uvServiceUnavailable,
             );
             return;
           }

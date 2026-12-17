@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/routes/app_router.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
@@ -161,11 +162,11 @@ class _AuthScreenState extends State<AuthScreen> {
             children: [
               AuthHeader(
                 title: _selectedTabIndex == 0
-                    ? 'Selamat Datang Kembali, Silakan\nMasuk ke Akun'
-                    : 'Buat Akun Baru Anda untuk Mulai\nLangkah Pertama',
+                    ? context.l10n.auth.loginTitle
+                    : context.l10n.auth.registerTitle,
                 subtitle: _selectedTabIndex == 0
-                    ? 'Belum punya akun? Ketuk daftar di bawah'
-                    : 'Sudah memiliki akun? Masuk untuk melanjutkan perjalanan',
+                    ? context.l10n.auth.loginSubtitle
+                    : context.l10n.auth.registerSubtitle,
               ),
               AppSpacing.v20,
               Expanded(

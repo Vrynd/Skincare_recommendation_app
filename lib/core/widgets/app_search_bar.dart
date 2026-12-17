@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
 import 'package:recommendation_app/core/widgets/app_radius.dart';
@@ -7,7 +8,7 @@ import 'package:recommendation_app/core/widgets/app_radius.dart';
 class AppSearchBar extends StatelessWidget {
   final TextEditingController? controller;
   final FocusNode? focusNode;
-  final String hintText;
+  final String? hintText;
   final VoidCallback? onFilterTap;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -20,7 +21,7 @@ class AppSearchBar extends StatelessWidget {
     super.key,
     this.controller,
     this.focusNode,
-    this.hintText = 'Cari riwayat rekomendasi...',
+    this.hintText,
     this.onFilterTap,
     this.onChanged,
     this.onSubmitted,
@@ -84,7 +85,7 @@ class AppSearchBar extends StatelessWidget {
               cursorColor: context.colors.primary,
               style: inputStyle,
               decoration: InputDecoration(
-                hintText: hintText,
+                hintText: hintText ?? context.l10n.common.searchHistoryHint,
                 hintStyle: hintStyle,
                 border: InputBorder.none,
                 focusedBorder: InputBorder.none,

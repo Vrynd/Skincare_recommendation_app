@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/routes/app_router.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bar.dart';
@@ -65,12 +66,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   }
 
   void _confirmClearAll(BuildContext context) {
+    final homeStrings = context.l10nRead.home;
     ConfirmSheet.show(
       context: context,
-      title: 'Hapus Semua Favorit',
-      description:
-          'Apakah Anda yakin ingin menghapus seluruh produk sunscreen dari daftar favorit?',
-      confirmText: 'Ya, Hapus',
+      title: homeStrings.favoritesClearTitle,
+      description: homeStrings.favoritesClearDesc,
+      confirmText: homeStrings.favoritesClearConfirm,
       isDanger: true,
       icon: HugeIcons.strokeRoundedDelete02,
       onConfirm: () => context.read<BookmarkProvider>().clearAll(),
@@ -88,6 +89,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final homeStrings = context.l10n.home;
     final bookmarkProvider = context.watch<BookmarkProvider>();
     final recommendationProvider = context.watch<RecommendationProvider>();
     final favorites = bookmarkProvider.resolveBookmarkedProducts(
@@ -102,7 +104,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     return AppScaffold(
       backgroundColor: context.colors.lightBackground,
       appBar: AppAppBar(
-        title: 'Favorit',
+        title: homeStrings.favoritesTitle,
         scrollOffset: _scrollOffset,
         leadingWidth: 68,
         titleSpacing: 12,
@@ -223,17 +225,17 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     }
 
     if (favorites.isEmpty) {
+      final homeStrings = context.l10n.home;
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const AppEmptyState(
+              AppEmptyState(
                 icon: HugeIcons.strokeRoundedBookmark02,
-                title: 'Belum Ada Produk Favorit',
-                description:
-                    'Ketuk ikon bookmark pada produk sunscreen untuk menyimpannya di halaman ini.',
+                title: homeStrings.favoritesEmptyTitle,
+                description: homeStrings.favoritesEmptyDesc,
                 height: 210,
               ),
               AppSpacing.v16,
@@ -250,7 +252,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       vertical: 12,
                     ),
                     child: Text(
-                      'Jelajahi Daftar Produk',
+                      homeStrings.favoritesBrowseAction,
                       style: context.text.labelLarge?.copyWith(
                         color: context.colors.surface,
                         fontWeight: FontWeight.w600,
@@ -265,6 +267,8 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       );
     }
 
+    final homeStrings = context.l10n.home;
+    final commonStrings = context.l10n.common;
     final contentPadding = EdgeInsets.fromLTRB(
       20,
       12,
@@ -341,7 +345,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'Hapus',
+                          commonStrings.delete,
                           style: context.text.labelLarge?.copyWith(
                             color: context.colors.error,
                             fontWeight: FontWeight.w600,
@@ -354,7 +358,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     bookmarkProvider.toggleBookmark(productId);
                     AppSnackBar.showInfo(
                       context,
-                      'Produk dihapus dari favorit',
+                      homeStrings.favoritesRemovedToast,
                     );
                   },
                   child: tile,

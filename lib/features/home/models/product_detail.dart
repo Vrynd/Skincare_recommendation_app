@@ -259,6 +259,12 @@ class ProductDetailModel {
   List<String> get displaySkinConcerns =>
       skinConcerns.map((e) => SkinConcernModel.getDisplay(e)).toList();
 
+  List<String> localizedSkinTypes({required bool isEn}) =>
+      skinTypes.map((e) => SkinTypeModel.getDisplay(e, isEn: isEn)).toList();
+
+  List<String> localizedSkinConcerns({required bool isEn}) =>
+      skinConcerns.map((e) => SkinConcernModel.getDisplay(e, isEn: isEn)).toList();
+
   Color get brandColor {
     const accents = [
       AppColors.accentPurple,

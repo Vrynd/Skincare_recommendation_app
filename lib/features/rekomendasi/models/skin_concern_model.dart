@@ -32,19 +32,22 @@ class SkinConcernModel {
     };
   }
 
-  /// Mendapatkan nama masalah kulit ramah pengguna dalam Bahasa Indonesia
+  /// Mendapatkan nama masalah kulit ramah pengguna (default Bahasa Indonesia)
   String get displayName => getDisplay(skinConcernName);
 
-  static String getDisplay(String? name) {
+  String localizedName({required bool isEn}) =>
+      getDisplay(skinConcernName, isEn: isEn);
+
+  static String getDisplay(String? name, {bool isEn = false}) {
     switch ((name ?? '').toLowerCase()) {
       case 'acne':
       case 'jerawat':
       case 'kulit berjerawat':
-        return 'Kulit Berjerawat';
+        return isEn ? 'Acne-Prone Skin' : 'Kulit Berjerawat';
       case 'hyperpigmentation':
       case 'hiperpigmentasi/noda hitam/kulit kusam':
       case 'kulit kusam':
-        return 'Kulit Kusam';
+        return isEn ? 'Dull Skin & Dark Spots' : 'Kulit Kusam';
       default:
         return name ?? '-';
     }

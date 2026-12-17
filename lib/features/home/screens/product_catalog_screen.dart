@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/routes/app_router.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bar.dart';
@@ -137,13 +138,14 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
 
     final allProducts = recommendation.getSunscreensForUv(location.uvIndex);
     final categoryCounts = _filter.countByCategory(allProducts);
+    final homeStrings = context.l10n.home;
     final filteredProducts = _filter.apply(allProducts);
     final isInitialLoading = recommendation.isLoading && allProducts.isEmpty;
 
     return AppScaffold(
       backgroundColor: context.colors.lightBackground,
       appBar: AppAppBar(
-        title: 'Daftar Produk',
+        title: homeStrings.productListTitle,
         toolbarHeight: 68.0,
         scrollOffset: 0.0,
         leadingWidth: 68,
@@ -194,7 +196,7 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
                             child: Transform.translate(
                               offset: Offset(0, -8 * t),
                               child: Text(
-                                'Daftar Produk',
+                                homeStrings.productListTitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: context.text.headlineMedium?.copyWith(
@@ -217,7 +219,8 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
                                   compact: true,
                                   controller: _searchController,
                                   focusNode: _appBarSearchFocusNode,
-                                  hintText: 'Cari merek atau produk...',
+                                  hintText:
+                                      homeStrings.catalogSearchCompactHint,
                                   showClearButton:
                                       _filter.searchQuery.isNotEmpty,
                                   activeFilterCount:
@@ -278,7 +281,7 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
                   child: AppSearchBar(
                     controller: _searchController,
                     focusNode: _bodySearchFocusNode,
-                    hintText: 'Cari merek atau nama sunscreen...',
+                    hintText: homeStrings.catalogSearchHint,
                     showClearButton: _filter.searchQuery.isNotEmpty,
                     activeFilterCount: _filter.activeSheetFilterCount,
                     onChanged: _onSearchChanged,
@@ -315,7 +318,9 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'Menampilkan ${filteredProducts.length} produk',
+                            homeStrings.showingProductsCount(
+                              filteredProducts.length,
+                            ),
                             style: context.text.bodySmall?.copyWith(
                               color: context.colors.outline,
                               fontWeight: FontWeight.w500,
@@ -327,7 +332,7 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
                           GestureDetector(
                             onTap: _resetAllFilters,
                             child: Text(
-                              'Reset Filter',
+                              homeStrings.resetFilter,
                               style: context.text.labelMedium?.copyWith(
                                 color: context.colors.primary,
                                 fontWeight: FontWeight.w600,
@@ -369,17 +374,16 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
     }
 
     if (allProductsEmpty) {
-      return const [
+      return [
         SliverFillRemaining(
           hasScrollBody: false,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Center(
               child: AppEmptyState(
                 icon: HugeIcons.strokeRoundedSun02,
-                title: 'Produk Belum Tersedia',
-                description:
-                    'Daftar produk sunscreen belum dapat dimuat saat ini.',
+                title: context.l10n.home.catalogEmptyTitle,
+                description: context.l10n.home.catalogEmptyDesc,
               ),
             ),
           ),
@@ -397,11 +401,10 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const AppEmptyState(
+                  AppEmptyState(
                     icon: HugeIcons.strokeRoundedSearch01,
-                    title: 'Produk Tidak Ditemukan',
-                    description:
-                        'Tidak ada sunscreen yang cocok dengan pencarian atau filter yang dipilih.',
+                    title: context.l10n.home.catalogNotFoundTitle,
+                    description: context.l10n.home.catalogNotFoundDesc,
                     height: 200,
                   ),
                   AppSpacing.v16,
@@ -418,7 +421,7 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
                           vertical: 12,
                         ),
                         child: Text(
-                          'Reset Semua Filter',
+                          context.l10n.home.resetAllFilters,
                           style: context.text.labelLarge?.copyWith(
                             color: context.colors.surface,
                             fontWeight: FontWeight.w600,

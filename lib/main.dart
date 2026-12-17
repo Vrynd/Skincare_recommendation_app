@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:recommendation_app/core/localization/locale_provider.dart';
 import 'package:recommendation_app/core/routes/app_router.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/features/auth/provider/auth_provider.dart';
@@ -24,10 +25,14 @@ void main() async {
   // Buat instance AuthProvider agar bisa dipass ke Router dan Provider tree
   final authProvider = AuthProvider()..initializeAuth();
 
+  final localeProvider = LocaleProvider();
+  await localeProvider.loadLocale();
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: authProvider),
+        ChangeNotifierProvider.value(value: localeProvider),
         ChangeNotifierProvider(create: (_) => HomeLocationProvider()),
         ChangeNotifierProvider(create: (_) => RecommendationProvider()),
         ChangeNotifierProvider(create: (_) => RecommendationFormProvider()),
@@ -55,8 +60,11 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final activeLocale = context.watch<LocaleProvider>().locale;
+
     return MaterialApp.router(
       title: 'Dermacast',
+      locale: activeLocale,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.light, // Mengubah ke Light Mode untuk mereview gaya baru

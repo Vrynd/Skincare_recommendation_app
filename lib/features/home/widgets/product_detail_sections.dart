@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_colors.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/utils/product_asset_util.dart';
@@ -29,7 +30,7 @@ class ProductDetailStickyTopBar extends StatelessWidget {
     Clipboard.setData(ClipboardData(text: bpom));
     AppSnackBar.showSuccess(
       context,
-      'No. BPOM $bpom berhasil disalin',
+      context.l10nRead.home.bpomCopied(bpom),
     );
   }
 
@@ -211,6 +212,7 @@ class ProductSpecsSegment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final homeStrings = context.l10n.home;
     final dividerColor = context.colors.outline.withValues(alpha: 0.1);
 
     return _SegmentedCard(
@@ -222,21 +224,21 @@ class ProductSpecsSegment extends StatelessWidget {
             children: [
               Expanded(
                 child: _SpecColumn(
-                  label: 'Tipe Sunscreen',
+                  label: homeStrings.specSunscreenType,
                   value: product.sunscreenTypeLabel,
                 ),
               ),
               Container(width: 1, height: 36, color: dividerColor),
               Expanded(
                 child: _SpecColumn(
-                  label: 'Kadar SPF',
+                  label: homeStrings.specSpfLevel,
                   value: 'SPF ${product.spf}',
                 ),
               ),
               Container(width: 1, height: 36, color: dividerColor),
               Expanded(
                 child: _SpecColumn(
-                  label: 'PA Grade',
+                  label: homeStrings.specPaGrade,
                   value: product.paGrade,
                 ),
               ),
@@ -246,9 +248,15 @@ class ProductSpecsSegment extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Divider(height: 1, thickness: 1, color: dividerColor),
           ),
-          _KeyValueRow(label: 'Tekstur', value: product.textureLabel),
+          _KeyValueRow(
+            label: homeStrings.specTexture,
+            value: product.textureLabel,
+          ),
           const SizedBox(height: 12),
-          _KeyValueRow(label: 'Finish', value: product.finishLabel),
+          _KeyValueRow(
+            label: homeStrings.specFinish,
+            value: product.finishLabel,
+          ),
         ],
       ),
     );
@@ -275,7 +283,7 @@ class ProductClaimsSegment extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Klaim Produk',
+            context.l10n.home.claimsTitle,
             style: context.text.titleSmall?.copyWith(
               color: context.colors.onSurface,
               fontWeight: FontWeight.w600,
@@ -304,8 +312,10 @@ class ProductSkinFitSegment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final skinTypes = product.displaySkinTypes;
-    final skinConcerns = product.displaySkinConcerns;
+    final l10n = context.l10n;
+    final homeStrings = l10n.home;
+    final skinTypes = product.localizedSkinTypes(isEn: l10n.isEnglish);
+    final skinConcerns = product.localizedSkinConcerns(isEn: l10n.isEnglish);
 
     return _SegmentedCard(
       padding: const EdgeInsets.all(18),
@@ -313,7 +323,7 @@ class ProductSkinFitSegment extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Cocok untuk Jenis Kulit',
+            homeStrings.suitableSkinTypesTitle,
             style: context.text.titleSmall?.copyWith(
               color: context.colors.onSurface,
               fontWeight: FontWeight.w600,
@@ -349,7 +359,7 @@ class ProductSkinFitSegment extends StatelessWidget {
             ),
           ),
           Text(
-            'Mengatasi Masalah Kulit',
+            homeStrings.skinConcernsTitle,
             style: context.text.titleSmall?.copyWith(
               color: context.colors.onSurface,
               fontWeight: FontWeight.w600,
@@ -358,7 +368,7 @@ class ProductSkinFitSegment extends StatelessWidget {
           const SizedBox(height: 10),
           if (skinConcerns.isEmpty)
             Text(
-              'Tidak ada klaim masalah kulit spesifik (fokus perlindungan UV harian).',
+              homeStrings.skinConcernsEmpty,
               style: context.text.bodyMedium?.copyWith(
                 color: context.colors.outline,
                 height: 1.45,
@@ -390,6 +400,7 @@ class ProductIngredientsSegment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final homeStrings = context.l10n.home;
     final groups = <({
       String title,
       List<ProductIngredientItem> items,
@@ -397,19 +408,19 @@ class ProductIngredientsSegment extends StatelessWidget {
     })>[
       if (product.activeIngredients.isNotEmpty)
         (
-          title: 'Bahan Aktif',
+          title: homeStrings.ingredientsActive,
           items: product.activeIngredients,
           tone: _CapsuleTone.activeIngredient,
         ),
       if (product.uvFilterIngredients.isNotEmpty)
         (
-          title: 'Filter UV',
+          title: homeStrings.ingredientsUvFilter,
           items: product.uvFilterIngredients,
           tone: _CapsuleTone.uvFilter,
         ),
       if (product.otherIngredients.isNotEmpty)
         (
-          title: 'Bahan Tambahan & Lainnya',
+          title: homeStrings.ingredientsOther,
           items: product.otherIngredients,
           tone: _CapsuleTone.neutral,
         ),
@@ -423,7 +434,7 @@ class ProductIngredientsSegment extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Kandungan Produk',
+            homeStrings.ingredientsTitle,
             style: context.text.titleSmall?.copyWith(
               color: context.colors.onSurface,
               fontWeight: FontWeight.w600,
@@ -432,7 +443,7 @@ class ProductIngredientsSegment extends StatelessWidget {
           const SizedBox(height: 12),
           if (groups.isEmpty)
             Text(
-              'Informasi komposisi kandungan belum tersedia.',
+              homeStrings.ingredientsEmpty,
               style: context.text.bodyMedium?.copyWith(
                 color: context.colors.outline,
                 height: 1.45,
@@ -475,7 +486,7 @@ class ProductIngredientsSegment extends StatelessWidget {
             if (hasSensitive) ...[
               const SizedBox(height: 14),
               Text(
-                'Sorotan kuning menandakan bahan yang berpotensi memicu sensitivitas (seperti alkohol, pewangi, atau pengawet tertentu).',
+                homeStrings.ingredientsAlertNote,
                 style: context.text.labelSmall?.copyWith(
                   color: context.colors.outline,
                   height: 1.4,
@@ -693,7 +704,7 @@ class _ClaimRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(100),
             ),
             child: Text(
-              isSupported ? 'Ya' : 'Tidak',
+              isSupported ? context.l10n.common.yes : context.l10n.common.no,
               style: context.text.labelSmall?.copyWith(
                 color: isSupported ? positiveText : neutralText,
                 fontWeight: FontWeight.w600,

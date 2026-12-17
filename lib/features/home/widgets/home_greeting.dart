@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_avatar.dart';
 
@@ -10,7 +11,10 @@ class HomeGreeting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nameToDisplay = _getDisplayName(fullName);
+    final nameToDisplay = _getDisplayName(
+      fullName,
+      fallback: context.l10n.common.guestUser,
+    );
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -27,9 +31,9 @@ class HomeGreeting extends StatelessWidget {
     );
   }
 
-  String _getDisplayName(String? fullName) {
+  String _getDisplayName(String? fullName, {required String fallback}) {
     if (fullName == null || fullName.trim().isEmpty) {
-      return 'Pengguna';
+      return fallback;
     }
     final parts = fullName.trim().split(RegExp(r'\s+'));
     if (parts.length >= 2) {

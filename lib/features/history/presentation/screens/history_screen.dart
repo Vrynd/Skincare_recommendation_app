@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/routes/app_router.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bar.dart';
@@ -74,12 +75,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   void _tapToDelete(HistoryItem item) {
+    final historyStrings = context.l10nRead.history;
     DeleteSheet.show(
       context: context,
-      title: 'Hapus Riwayat',
+      title: historyStrings.deleteSheetTitle,
       description:
-          'Apakah Anda yakin ingin menghapus "${item.cleanProductName}" dari riwayat rekomendasi Anda?',
-      confirmText: 'Ya, Hapus',
+          historyStrings.deleteNamedConfirmDesc(item.cleanProductName),
+      confirmText: historyStrings.deleteConfirm,
       isDanger: true,
       icon: HugeIcons.strokeRoundedDelete02,
       onConfirm: () async {
@@ -88,7 +90,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         );
         if (mounted && success) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Riwayat berhasil dihapus')),
+            SnackBar(content: Text(historyStrings.deleteSuccess)),
           );
         }
       },
@@ -99,6 +101,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
     BuildContext context,
     HistoryProvider provider,
   ) {
+    final l10n = context.l10n;
+    final historyStrings = l10n.history;
     final children = <Widget>[];
     // Stats
     children.add(
@@ -124,15 +128,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
           padding: const EdgeInsets.symmetric(vertical: 40),
           child: AppEmptyState(
             icon: HugeIcons.strokeRoundedClock01,
-            title: 'Belum Ada Riwayat',
+            title: historyStrings.emptyTitle,
             description: provider.searchQuery.isNotEmpty
-                ? 'Tidak menemukan riwayat yang cocok dengan kata kunci.'
-                : 'Riwayat pencarian rekomendasi sunscreen Anda akan muncul di sini.',
+                ? historyStrings.searchEmptyDescription
+                : historyStrings.emptyDescription,
           ),
         ),
       );
     } else {
-      provider.groupedHistory.forEach((monthYear, items) {
+      provider.getGroupedHistory(isEn: l10n.isEnglish).forEach((
+        monthYear,
+        items,
+      ) {
         // Month group header
         children.add(
           TitleDate(
@@ -191,7 +198,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return AppScaffold(
       backgroundColor: context.colors.lightBackground,
       appBar: AppAppBar(
-        title: 'Riwayat Rekomendasi',
+        title: context.l10n.history.screenTitle,
         scrollOffset: _scrollOffset,
       ),
       body: RefreshIndicator(

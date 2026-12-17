@@ -1,3 +1,5 @@
+import 'package:recommendation_app/core/localization/app_strings.dart';
+import 'package:recommendation_app/core/localization/sections/recommendation_strings.dart';
 import 'package:recommendation_app/core/utils/product_asset_util.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -110,15 +112,6 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
   }
 
 
-  String get _recommendationCategoryLabel {
-    return switch (widget.recommendationCategory.toLowerCase()) {
-      'highly_recommended' => 'Sangat Direkomendasikan',
-      'recommended' => 'Direkomendasikan',
-      'fairly_suitable' => 'Cukup Sesuai',
-      _ => 'Sesuai',
-    };
-  }
-
   Color get _recommendationCategoryColor {
     return switch (widget.recommendationCategory.toLowerCase()) {
       'highly_recommended' => AppColors.success,
@@ -153,19 +146,22 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
     );
   }
 
-  String _formatUsageTime(String time) {
-    return switch (time.toLowerCase()) {
-      'morning_day' => 'Pagi / Siang',
-      'morning_and_night' => 'Pagi & Malam',
-      'night' => 'Malam Hari',
-      _ => time.replaceAll('_', ' ').split(' ').map((w) {
-          if (w.isEmpty) return '';
-          return w[0].toUpperCase() + w.substring(1).toLowerCase();
-        }).join(' '),
-    };
+  String _formatUsageTime(String time, {required bool isEn}) {
+    final lower = time.toLowerCase();
+    if (lower == 'morning_day' ||
+        lower == 'morning_and_night' ||
+        lower == 'night') {
+      return RecommendationStrings(isEn: isEn).usageTimeBadge(lower);
+    }
+    return time.replaceAll('_', ' ').split(' ').map((w) {
+      if (w.isEmpty) return '';
+      return w[0].toUpperCase() + w.substring(1).toLowerCase();
+    }).join(' ');
   }
 
   void _showBreakdownSheet(BuildContext context) {
+    final l10n = context.l10nRead;
+    final recStrings = l10n.recommendation;
     final brandColor = _getBrandColor(widget.brandName);
 
     final isRoutineMode = widget.isRoutine ??
@@ -212,7 +208,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
             (
               icon: HugeIcons.strokeRoundedDroplet,
               color: AppColors.accentPurple,
-              label: 'Jenis Kulit',
+              label: recStrings.contribSkinType,
               weight: '33.3%',
               maxScore: maxSkin,
               score: skinType,
@@ -222,7 +218,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
             (
               icon: HugeIcons.strokeRoundedActivity01,
               color: AppColors.accentBlue,
-              label: 'Aktivitas Harian',
+              label: recStrings.contribDailyActivity,
               weight: '26.7%',
               maxScore: maxActivity,
               score: activity,
@@ -232,7 +228,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
             (
               icon: HugeIcons.strokeRoundedAlert01,
               color: AppColors.accentOrange,
-              label: 'Kondisi Kulit',
+              label: recStrings.contribSkinCondition,
               weight: '13.3%',
               maxScore: maxConcern,
               score: concern,
@@ -242,7 +238,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
             (
               icon: HugeIcons.strokeRoundedSparkles,
               color: AppColors.accentTeal,
-              label: 'Tekstur Produk',
+              label: recStrings.contribProductTexture,
               weight: '13.3%',
               maxScore: maxTexture,
               score: texture,
@@ -252,7 +248,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
             (
               icon: HugeIcons.strokeRoundedCircle,
               color: AppColors.accentPink,
-              label: 'Hasil Akhir',
+              label: recStrings.contribFinish,
               weight: '13.3%',
               maxScore: maxFinish,
               score: finish,
@@ -264,7 +260,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
             (
               icon: HugeIcons.strokeRoundedSun02,
               color: AppColors.accentAmber,
-              label: 'Proteksi UV',
+              label: recStrings.contribUvProtection,
               weight: '27.8%',
               maxScore: maxUv,
               score: uv,
@@ -274,7 +270,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
             (
               icon: HugeIcons.strokeRoundedDroplet,
               color: AppColors.accentPurple,
-              label: 'Jenis Kulit',
+              label: recStrings.contribSkinType,
               weight: '27.8%',
               maxScore: maxSkin,
               score: skinType,
@@ -284,7 +280,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
             (
               icon: HugeIcons.strokeRoundedActivity01,
               color: AppColors.accentBlue,
-              label: 'Aktivitas Harian',
+              label: recStrings.contribDailyActivity,
               weight: '22.2%',
               maxScore: maxActivity,
               score: activity,
@@ -294,7 +290,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
             (
               icon: HugeIcons.strokeRoundedAlert01,
               color: AppColors.accentOrange,
-              label: 'Kondisi Kulit',
+              label: recStrings.contribSkinCondition,
               weight: '11.1%',
               maxScore: maxConcern,
               score: concern,
@@ -304,7 +300,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
             (
               icon: HugeIcons.strokeRoundedCircle,
               color: AppColors.accentPink,
-              label: 'Hasil Akhir',
+              label: recStrings.contribFinish,
               weight: '11.1%',
               maxScore: maxFinish,
               score: finish,
@@ -432,7 +428,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Tingkat Kesesuaian Produk',
+                        recStrings.cardMatchTitle,
                         style: context.text.titleSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: context.colors.onSurface,
@@ -441,8 +437,8 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
                       AppSpacing.v4,
                       Text(
                         isRoutineMode
-                            ? 'Persentase kecocokan formula produk dengan jenis kulit, aktivitas harian, dan preferensi yang Anda pilih.'
-                            : 'Persentase kecocokan formula produk dengan kondisi proteksi UV hari ini, profil kulit, dan aktivitas Anda.',
+                            ? recStrings.cardMatchDescRoutine
+                            : recStrings.cardMatchDescToday,
                         style: context.text.bodySmall?.copyWith(
                           color: context.colors.outline,
                           height: 1.4,
@@ -476,7 +472,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
 
           // ── Label Seksi ─────────────────────────────────
           Text(
-            'RINCIAN KONTRIBUSI SKOR',
+            recStrings.cardContributionHeader,
             style: context.text.labelSmall?.copyWith(
               color: context.colors.outline,
               fontWeight: FontWeight.bold,
@@ -512,7 +508,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Spesifikasi Proteksi',
+                  recStrings.cardProtectionSpecs,
                   style: context.text.labelLarge?.copyWith(
                       color: context.colors.outline),
                 ),
@@ -531,12 +527,12 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Waktu Penggunaan',
+                  recStrings.cardUsageTime,
                   style: context.text.labelLarge?.copyWith(
                       color: context.colors.outline),
                 ),
                 Text(
-                  _formatUsageTime(widget.usageTime),
+                  _formatUsageTime(widget.usageTime, isEn: l10n.isEnglish),
                   style: context.text.bodyMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: context.colors.onSurface),
@@ -549,7 +545,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Nomor BPOM',
+                recStrings.cardBpomNumber,
                 style: context.text.labelLarge?.copyWith(
                     color: context.colors.outline),
               ),
@@ -576,7 +572,7 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
                     borderRadius: AppRadius.br16),
               ),
               child: Text(
-                'Tutup Detail',
+                recStrings.cardCloseDetail,
                 style: context.text.labelLarge?.copyWith(
                     color: context.colors.primary,
                     fontWeight: FontWeight.bold),
@@ -818,7 +814,9 @@ class _ProductRecommendationCardState extends State<ProductRecommendationCard> {
                     opacity: 0.12,
                     borderRadius: BorderRadius.circular(6),
                     child: Text(
-                      _recommendationCategoryLabel.toUpperCase(),
+                      context.l10n.recommendation
+                          .matchCategoryLabel(widget.recommendationCategory)
+                          .toUpperCase(),
                       style: context.text.labelSmall?.copyWith(
                         color: _recommendationCategoryColor,
                         fontWeight: FontWeight.bold,

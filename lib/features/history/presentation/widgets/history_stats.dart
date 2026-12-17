@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_colors.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
@@ -17,15 +18,16 @@ class HistoryStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final historyStrings = context.l10n.history;
     final List<Map<String, dynamic>> stats = [
       {
-        'label': 'Total Riwayat',
+        'label': historyStrings.statTotalHistory,
         'value': totalHistory,
         'icon': HugeIcons.strokeRoundedClock01,
         'iconColor': AppColors.accentIndigo,
       },
       {
-        'label': 'Rerata Cocok',
+        'label': historyStrings.statAvgMatch,
         'value': averageMatch,
         'icon': HugeIcons.strokeRoundedCheckmarkBadge01,
         'iconColor': AppColors.accentTeal,

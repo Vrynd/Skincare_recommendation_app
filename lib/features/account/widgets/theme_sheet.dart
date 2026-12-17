@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bottom_sheet.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
@@ -32,22 +33,23 @@ class ThemeSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n.account;
     final List<Map<String, dynamic>> options = [
       {
-        'title': 'Terang',
-        'subtitle': 'Tampilan aplikasi dengan warna cerah',
+        'title': l10n.themeLightTitle,
+        'subtitle': l10n.themeLightSubtitle,
         'value': 'Terang',
         'icon': HugeIcons.strokeRoundedSun03,
       },
       {
-        'title': 'Gelap',
-        'subtitle': 'Tampilan aplikasi dengan warna gelap yang nyaman',
+        'title': l10n.themeDarkTitle,
+        'subtitle': l10n.themeDarkSubtitle,
         'value': 'Gelap',
         'icon': HugeIcons.strokeRoundedMoon02,
       },
       {
-        'title': 'Ikuti Sistem',
-        'subtitle': 'Sesuaikan tema dengan pengaturan perangkat Anda',
+        'title': l10n.themeSystemTitle,
+        'subtitle': l10n.themeSystemSubtitle,
         'value': 'Sistem',
         'icon': HugeIcons.strokeRoundedSettings03,
       },
@@ -64,13 +66,13 @@ class ThemeSheet extends StatelessWidget {
           spacing: 8,
           children: [
             Text(
-              'Mode Tema',
+              l10n.themeSheetTitle,
               style: context.text.titleLarge?.copyWith(
                 color: context.colors.onSurface,
               ),
             ),
             Text(
-              'Pilih nuansa visual yang paling sesuai untuk kenyamanan mata dan aktivitas Anda.',
+              l10n.themeSheetDesc,
               style: context.text.bodyMedium?.copyWith(
                 color: context.colors.outline,
               ),

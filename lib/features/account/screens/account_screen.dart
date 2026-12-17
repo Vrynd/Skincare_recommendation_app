@@ -8,6 +8,8 @@ import 'package:recommendation_app/features/account/widgets/confirm_sheet.dart';
 import 'package:recommendation_app/features/account/widgets/group_title.dart';
 import 'package:recommendation_app/features/auth/provider/auth_provider.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
+import 'package:recommendation_app/core/localization/locale_provider.dart';
 import 'package:recommendation_app/core/themes/app_colors.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
 import 'package:recommendation_app/core/widgets/app_tile.dart';
@@ -26,7 +28,6 @@ class AccountScreen extends StatefulWidget {
 
 class _AccountScreenState extends State<AccountScreen> {
   String _notificationStatus = 'Aktif';
-  String _language = 'Indonesia';
   String _themeMode = 'Terang';
 
   void _goToChangePassword() {}
@@ -48,13 +49,12 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   void _tapToLanguage() async {
+    final localeProvider = context.read<LocaleProvider>();
     LanguangeSheet.show(
       context: context,
-      currentValue: _language,
+      currentValue: localeProvider.languageValue,
       onSelected: (value) {
-        setState(() {
-          _language = value;
-        });
+        localeProvider.setLanguage(value);
       },
     );
   }
@@ -72,13 +72,16 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   void _tapToLogout() async {
+    final accountStrings = context.l10nRead.account;
+    final userName =
+        context.read<AuthProvider>().currentUser?.namaLengkap ??
+        context.l10nRead.common.guestUser;
     bool confirmed = false;
     await ConfirmSheet.show(
       context: context,
-      title: 'Keluar Akun',
-      description:
-          'Apakah Anda yakin ingin keluar dari akun Alexandria? Anda perlu masuk kembali nanti.',
-      confirmText: 'Ya, Keluar',
+      title: accountStrings.signOutTitle,
+      description: accountStrings.signOutDescription(userName),
+      confirmText: accountStrings.signOutConfirm,
       isDanger: true,
       icon: HugeIcons.strokeRoundedLogout01,
       onConfirm: () {
@@ -98,17 +101,19 @@ class _AccountScreenState extends State<AccountScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final localeProvider = context.watch<LocaleProvider>();
     final user = context.watch<AuthProvider>().currentUser;
     if (user == null) {
       return const SizedBox.shrink();
     }
-    final fullName = user.namaLengkap ?? 'Pengguna';
+    final fullName = user.namaLengkap ?? l10n.common.guestUser;
     final email = user.email ?? 'email@domain.com';
 
     return AppScaffold(
       backgroundColor: context.colors.lightBackground,
       appBar: AppAppBar(
-        title: 'Akun Saya',
+        title: l10n.account.myAccount,
       ),
       body: SafeArea(
         child: ListView(
@@ -119,12 +124,14 @@ class _AccountScreenState extends State<AccountScreen> {
               email: email,
               avatarUrl: user.fotoProfile,
               isOnline: true,
-              accountStatus: user.statusAkun == true ? 'Aktif' : 'Nonaktif',
+              accountStatus: user.statusAkun == true
+                  ? l10n.account.statusActive
+                  : l10n.account.statusInactive,
               // onTap: () => _showProfileDetail(),
             ),
             AppSpacing.v20,
 
-            const GroupTitle(title: 'Personalisasi'),
+            GroupTitle(title: l10n.account.personalization),
             AppContainer(
               padding: EdgeInsets.zero,
               showShadow: false,
@@ -136,18 +143,20 @@ class _AccountScreenState extends State<AccountScreen> {
                         ? HugeIcons.strokeRoundedNotification01
                         : HugeIcons.strokeRoundedNotificationOff01,
                     iconColor: AppColors.accentAmber,
-                    title: 'Notifikasi',
-                    value: _notificationStatus,
+                    title: l10n.account.notifications,
+                    value: l10n.account.localizeNotificationValue(
+                      _notificationStatus,
+                    ),
                     onTap: () => _tapToNotification(),
                     showDivider: true,
                   ),
                   AppTile.modern(
-                    icon: _language == 'Indonesia'
+                    icon: localeProvider.isIndonesian
                         ? HugeIcons.strokeRoundedTranslation
                         : HugeIcons.strokeRoundedGlobal,
                     iconColor: AppColors.accentBlue,
-                    title: 'Bahasa',
-                    value: _language,
+                    title: l10n.account.language,
+                    value: localeProvider.languageValue,
                     onTap: () => _tapToLanguage(),
                     showDivider: true,
                   ),
@@ -158,8 +167,8 @@ class _AccountScreenState extends State<AccountScreen> {
                         ? HugeIcons.strokeRoundedMoon02
                         : HugeIcons.strokeRoundedSettings03,
                     iconColor: AppColors.accentPink,
-                    title: 'Mode Tema',
-                    value: _themeMode,
+                    title: l10n.account.themeMode,
+                    value: l10n.account.localizeThemeValue(_themeMode),
                     onTap: () => _tapToTheme(),
                   ),
                 ],
@@ -167,7 +176,7 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
             AppSpacing.v20,
 
-            const GroupTitle(title: 'Privasi & Keamanan'),
+            GroupTitle(title: l10n.account.privacyAndSecurity),
             AppContainer(
               showShadow: false,
               opacity: 0.8,
@@ -177,21 +186,21 @@ class _AccountScreenState extends State<AccountScreen> {
                   AppTile.modern(
                     icon: HugeIcons.strokeRoundedKey01,
                     iconColor: AppColors.accentTeal,
-                    title: 'Ganti Kata Sandi',
+                    title: l10n.account.changePassword,
                     onTap: () => _goToChangePassword(),
                     showDivider: true,
                   ),
                   AppTile.modern(
                     icon: HugeIcons.strokeRoundedUserIdVerification,
                     iconColor: AppColors.accentLavender,
-                    title: 'Autentikasi Akun',
+                    title: l10n.account.accountAuth,
                     onTap: () => _goToAuthentication(),
                     showDivider: true,
                   ),
                   AppTile.modern(
                     icon: HugeIcons.strokeRoundedSecurityCheck,
                     iconColor: AppColors.accentIndigo,
-                    title: 'Privasi & Keamanan',
+                    title: l10n.account.privacyAndSecurity,
                     onTap: () => _goToPrivacy(),
                   ),
                 ],
@@ -205,7 +214,7 @@ class _AccountScreenState extends State<AccountScreen> {
               padding: EdgeInsets.zero,
               child: AppTile.modern(
                 icon: HugeIcons.strokeRoundedLogout01,
-                title: 'Keluar',
+                title: l10n.account.signOut,
                 isDanger: true,
                 onTap: () => _tapToLogout(),
               ),

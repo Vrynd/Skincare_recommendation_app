@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_radius.dart';
 import 'package:recommendation_app/features/home/models/product_filter.dart';
@@ -62,7 +63,7 @@ class ProductCategoryTabs extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      tab.label,
+                      context.l10n.home.sunscreenTypeFilterLabel(tab),
                       style: context.text.bodyMedium?.copyWith(
                         color: textColor,
                         fontWeight:

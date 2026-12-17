@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_checkbox.dart';
 
@@ -16,20 +17,21 @@ class AuthRemember extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n.auth;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         AppCheckbox(
           value: rememberMeValue,
-          label: 'Ingat Saya',
+          label: l10n.rememberMe,
           onChanged: onRememberMeChanged,
         ),
         // Lupa Kata Sandi
         GestureDetector(
           onTap: onForgotPasswordTap,
           child: Text(
-            'Lupa Kata Sandi?',
+            l10n.forgotPassword,
             style: context.text.bodyMedium?.copyWith(
               color: context.colors.primary,
               fontWeight: FontWeight.w600,

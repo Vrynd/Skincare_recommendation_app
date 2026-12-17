@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:recommendation_app/core/localization/sections/recommendation_strings.dart';
 import 'package:recommendation_app/core/themes/app_colors.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
@@ -7,25 +8,23 @@ import 'package:recommendation_app/core/widgets/app_radius.dart';
 import 'package:recommendation_app/core/widgets/app_tile.dart';
 import 'package:recommendation_app/features/rekomendasi/widgets/product_recommendation_card.dart';
 
-String allergyDisplay(String? r) =>
-    const {
-      'none': 'Tidak Ada Alergi',
-      'unknown_ingredient': 'Ada, Bahan Tidak Diketahui',
-      'known_ingredient': 'Ada Riwayat Alergi',
-    }[r?.toLowerCase()] ??
-    r ??
-    '-';
+String allergyDisplay(String? r, {bool isEn = false}) {
+  final recStrings = RecommendationStrings(isEn: isEn);
+  if (r == null) return '-';
+  final lower = r.toLowerCase();
+  if (lower == 'none' ||
+      lower == 'unknown_ingredient' ||
+      lower == 'known_ingredient') {
+    return recStrings.allergyDisplay(lower);
+  }
+  return r;
+}
 
-String uvDisplay(dynamic idx, String? lvl) {
+String uvDisplay(dynamic idx, String? lvl, {bool isEn = false}) {
+  final recStrings = RecommendationStrings(isEn: isEn);
   final i = idx != null ? (idx as num).toStringAsFixed(1) : '-';
-  final l = const {
-    'low': 'Rendah',
-    'moderate': 'Sedang',
-    'high': 'Tinggi',
-    'very_high': 'Sangat Tinggi',
-    'extreme': 'Ekstrem',
-  }[lvl?.toLowerCase()];
-  return l == null ? i : '$i · $l';
+  final l = lvl == null ? '-' : recStrings.riskLevelDisplay(lvl.toLowerCase());
+  return l == '-' ? i : '$i · $l';
 }
 
 String targetProtectionDisplay(dynamic uv) {
@@ -81,17 +80,38 @@ Widget summaryItemTile({
   );
 }
 
-Widget summaryTile(int i, String v) {
+Widget summaryTile(int i, String v, {bool isEn = false}) {
+  final recStrings = RecommendationStrings(isEn: isEn);
   final cfg = [
-    (HugeIcons.strokeRoundedDroplet, AppColors.accentPurple, 'Jenis Kulit'),
-    (HugeIcons.strokeRoundedAlert01, AppColors.accentOrange, 'Masalah Kulit'),
-    (HugeIcons.strokeRoundedSparkles, AppColors.accentTeal, 'Hasil Akhir'),
-    (HugeIcons.strokeRoundedSun02, AppColors.accentAmber, 'Indeks UV'),
-    (HugeIcons.strokeRoundedLocation01, AppColors.accentTeal, 'Lokasi'),
+    (
+      HugeIcons.strokeRoundedDroplet,
+      AppColors.accentPurple,
+      recStrings.skinTypeLabel,
+    ),
+    (
+      HugeIcons.strokeRoundedAlert01,
+      AppColors.accentOrange,
+      recStrings.skinConcernsLabel,
+    ),
+    (
+      HugeIcons.strokeRoundedSparkles,
+      AppColors.accentTeal,
+      recStrings.finishLabel,
+    ),
+    (
+      HugeIcons.strokeRoundedSun02,
+      AppColors.accentAmber,
+      recStrings.uvIndexLabel,
+    ),
+    (
+      HugeIcons.strokeRoundedLocation01,
+      AppColors.accentTeal,
+      recStrings.locationLabel,
+    ),
     (
       HugeIcons.strokeRoundedAlertCircle,
       AppColors.accentPink,
-      'Riwayat Alergi',
+      recStrings.allergyLabel,
     ),
   ][i];
   return AppTile.modern(

@@ -32,21 +32,24 @@ class SkinTypeModel {
     };
   }
 
-  /// Mendapatkan nama jenis kulit ramah pengguna dalam Bahasa Indonesia
+  /// Mendapatkan nama jenis kulit ramah pengguna (default Bahasa Indonesia)
   String get displayName => getDisplay(skinTypeName);
 
-  static String getDisplay(String? name) {
+  String localizedName({required bool isEn}) =>
+      getDisplay(skinTypeName, isEn: isEn);
+
+  static String getDisplay(String? name, {bool isEn = false}) {
     switch ((name ?? '').toLowerCase()) {
       case 'oily':
-        return 'Kulit Berminyak';
+        return isEn ? 'Oily Skin' : 'Kulit Berminyak';
       case 'dry':
-        return 'Kulit Kering';
+        return isEn ? 'Dry Skin' : 'Kulit Kering';
       case 'combination':
-        return 'Kulit Kombinasi';
+        return isEn ? 'Combination Skin' : 'Kulit Kombinasi';
       case 'normal':
-        return 'Kulit Normal';
+        return isEn ? 'Normal Skin' : 'Kulit Normal';
       case 'sensitive':
-        return 'Kulit Sensitif';
+        return isEn ? 'Sensitive Skin' : 'Kulit Sensitif';
       default:
         return name ?? '-';
     }
