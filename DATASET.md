@@ -1,22 +1,22 @@
 # Transformasi Dataset Sunscreen Cleaned & Balanced ke Struktur Tabel
 
-Dokumen ini digunakan sebagai panduan praktis untuk memindahkan data dari dataset **sunscreen cleaned & balanced 30 produk** ke tabel-tabel pada skema database prototipe sistem rekomendasi sunscreen.
+Dokumen ini digunakan sebagai panduan praktis untuk memindahkan data dari dataset **sunscreen cleaned & balanced 50 produk** ke tabel-tabel pada skema database sistem rekomendasi sunscreen.
 
 Fokus dokumen ini adalah bagian yang diperlukan untuk pengisian tabel master dan tabel relasi, yaitu `products`, `skin_types`, `skin_concerns`, `ingredients`, `product_skin_types`, `product_skin_concerns`, dan `product_ingredients`.
 
 > Catatan: data rekomendasi seperti `recommendation_sessions`, `recommendation_concerns`, `avoided_ingredients`, dan `recommendation_results` tidak diisi dari dataset awal. Tabel-tabel tersebut akan terisi ketika pengguna menjalankan fitur rekomendasi di aplikasi.
 
-## 1. Ringkasan Distribusi Dataset
+## 1. Ringkasan Distribusi Dataset (50 Produk Aktif)
 
-| Kategori | Saat Ini | Persentase | Target Ideal | Status |
-|---|---|---|---|---|
-| physical | 8 | 27% | 8-10 (25-30%) | Sesuai |
-| chemical | 13 | 43% | 12-15 (40-50%) | Sesuai |
-| hybrid | 9 | 30% | 8-10 (25-30%) | Sesuai |
-| water resistant | 8 | 27% | 8-10 (25-30%) | Sesuai |
-| non-comedogenic | 13 | 43% | 12-15 (40-50%) | Sesuai |
+| Kategori | Saat Ini | Persentase | Catatan |
+|---|---:|---:|---|
+| physical | 8 | 16% | Termasuk varian sensitif & *water-resistant* |
+| chemical | 29 | 58% | Mencakup harian, *sport*, *mist*, *spray*, & *stick* |
+| hybrid | 13 | 26% | Kombinasi filter mineral & organik modern |
+| water resistant | 17 | 34% | Termasuk 11 produk *very water-resistant* |
+| non-comedogenic | 21 | 42% | Mendukung kulit berminyak & rentan berjerawat |
 
-Distribusi di atas sudah mengikuti target yang disepakati, yaitu variasi *physical*, *chemical*, *hybrid*, *water resistant*, dan *non-comedogenic* agar data produk tidak terlalu berat pada satu jenis sunscreen saja.
+Distribusi di atas mencakup kesembilan kategori tekstur yang dikenali sistem (`cream`: 14, `serum`: 8, `gel`: 6, `lotion`: 6, `milk`: 5, `watery`: 4, `mist`: 3, `spray`: 2, `stick`: 2) serta mengisi kebutuhan spesifik kulit sensitif, kering, dan berjerawat pada aktivitas luar ruangan maupun olahraga/berenang.
 
 ## 2. Urutan Pengisian Data ke Database
 
@@ -94,7 +94,7 @@ Kolom berikut dapat digunakan sebagai acuan pengisian tabel `products`. Kolom `i
 | product_code | brand_name | product_name | bpom_number | spf | pa_grade | sunscreen_type | texture | finish | is_water_resistant | is_very_water_resistant | is_non_comedogenic | is_oil_free | is_active |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | S021 | Acnes | Derma Care Gentle Mineral Sunscreen SPF50+ PA++++ | NA18231206404 | 50+ | PA++++ | physical | cream | natural | false | false | true | false | true |
-| S022 | Labore | Sensitive Skin Care BiomeProtect Physical Sunscreen SPF50+ PA++++ | NA18211700506 | 50+ | PA++++ | physical | cream | natural | true | false | false | false | true |
+| S022 | Labore | Sensitive Skin Care BiomeProtect Physical Sunscreen SPF50+ PA++++ | NA18211700506 | 50+ | PA++++ | physical | cream | natural | true | false | true | false | true |
 | S023 | Emina | Sun Battle SPF30 PA+++ | NA18201700393 | 30 | PA+++ | chemical | lotion | natural | false | false | true | false | true |
 | S024 | Wardah | UV Shield Physical Sunscreen Serum SPF50+ PA++++ | NA18241700027 | 50+ | PA++++ | physical | watery | natural | false | false | false | false | true |
 | S025 | Dear Me Beauty | Skin Barrier Physical Sunscreen SPF50 PA++++ | NA18221701396 | 50 | PA++++ | physical | cream | natural | false | false | true | false | true |
@@ -103,6 +103,36 @@ Kolom berikut dapat digunakan sebagai acuan pengisian tabel `products`. Kolom `i
 | S028 | Amaterasun | Pore Blurring Sunscreen SPF50+ PA++++ | NA18251701323 | 50+ | PA++++ | physical | cream | matte | false | false | true | false | true |
 | S029 | La Roche-Posay | Anthelios UVMune 400 Anti-Dark Spots Fluid SPF50+ PA++++ | NC14241700023 | 50+ | PA++++ | chemical | serum | dewy | true | false | false | false | true |
 | S030 | Wardah | UV Shield Airy Smooth Sunscreen Serum SPF50 PA++++ | NA18231701023 | 50 | PA++++ | chemical | serum | matte | false | false | false | false | true |
+
+### Batch 4
+
+| product_code | brand_name | product_name | bpom_number | spf | pa_grade | sunscreen_type | texture | finish | is_water_resistant | is_very_water_resistant | is_non_comedogenic | is_oil_free | is_active |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| S031 | Skintific | All Day Light Sunscreen Mist SPF 50+ PA++++ | NA11221700015 | 50 | PA++++ | chemical | mist | natural | false | false | false | false | true |
+| S032 | Somethinc | Holyshield! Sunscreen Shake Mist SPF 46 PA+++ | NA18211701822 | 46 | PA+++ | hybrid | mist | dewy | false | false | false | false | true |
+| S033 | Azarine | Hydrasoothe Sunscreen Mist SPF 50 PA++++ | NA18211701892 | 50 | PA++++ | chemical | mist | natural | false | false | false | false | true |
+| S034 | Nivea | Sun Protect & Dry Touch Refreshing Sun Mist SPF 50 | NC16201700002 | 50 | PA+++ | chemical | spray | natural | true | true | false | false | true |
+| S035 | Biore | UV Aqua Rich Aqua Protect Mist SPF 50+ PA++++ | NA22241700021 | 50 | PA++++ | chemical | spray | dewy | true | true | false | false | true |
+| S036 | Skin1004 | Madagascar Centella Hyalu-Cica Silky-Fit Sun Stick SPF 50+ PA++++ | NA26231700112 | 50 | PA++++ | chemical | stick | natural | true | false | false | false | true |
+| S037 | Wardah | UV Shield Active Protection Serum SPF 50 PA++++ | NA18201700047 | 50 | PA++++ | hybrid | serum | dewy | true | true | false | false | true |
+| S038 | Anessa | Perfect UV Sunscreen Mild Milk SPF 50+ PA++++ | NA22231700024 | 50 | PA++++ | hybrid | milk | natural | true | true | false | false | true |
+| S039 | Cetaphil | Sun SPF 50+ Light Gel | NC14241700007 | 50 | PA++++ | hybrid | gel | natural | true | true | true | false | true |
+| S040 | Bioderma | Photoderm Aquafluide SPF 50+ | NC14231700025 | 50 | PA++++ | chemical | lotion | matte | true | false | true | true | true |
+
+### Batch 5
+
+| product_code | brand_name | product_name | bpom_number | spf | pa_grade | sunscreen_type | texture | finish | is_water_resistant | is_very_water_resistant | is_non_comedogenic | is_oil_free | is_active |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| S041 | Banana Boat | Simply Protect Aqua Sensitive Sunscreen Lotion SPF 50+ PA++++ | NA22221700009 | 50 | PA++++ | chemical | lotion | natural | false | false | false | true | true |
+| S042 | Azarine | Calm My Acne Sunscreen Moisturiser SPF 35 PA+++ | NA18221701938 | 35 | PA+++ | chemical | gel | natural | false | false | true | true | true |
+| S043 | Azarine | Cicamide Barrier Sunscreen Moisturiser SPF 35 PA+++ | NA18221701937 | 35 | PA+++ | chemical | gel | dewy | false | false | false | false | true |
+| S044 | NPURE | Cica Beat The Sun Matte SPF 50+ PA++++ | NA18231702192 | 50 | PA++++ | chemical | cream | matte | false | false | true | false | true |
+| S045 | Wardah | UV Shield Essential Gel Sunscreen Serum SPF 35 PA+++ | NA18201700292 | 35 | PA+++ | chemical | gel | natural | false | false | true | true | true |
+| S046 | Azarine | Hydramax-C Sunscreen Serum SPF 50 PA++++ | NA18211701919 | 50 | PA++++ | chemical | serum | dewy | false | false | false | true | true |
+| S047 | Hanasui | Collagen Water Sunscreen SPF 50 PA++++ | NA18221700191 | 50 | PA++++ | chemical | watery | dewy | false | false | false | false | true |
+| S048 | Biore | UV Athlizm Skin Protection Essence SPF 50+ PA++++ | NA22221700002 | 50 | PA++++ | chemical | serum | natural | true | true | false | false | true |
+| S049 | Moell | Physical Sunscreen SPF 50+ PA++++ | NA18251700180 | 50 | PA++++ | physical | cream | natural | true | true | false | false | true |
+| S050 | Beauty of Joseon | Relief Sun: Rice + Probiotics SPF 50+ PA++++ | NA26220100560 | 50 | PA++++ | chemical | cream | dewy | false | false | true | false | true |
 
 ## 6. Data Master Ingredients: `ingredients`
 
@@ -243,6 +273,26 @@ Tabel ini menunjukkan pemetaan ringkas antara `product_code` dan `skin_type_code
 | S028 | normal; oily; combination |
 | S029 | normal; sensitive |
 | S030 | normal; oily; combination |
+| S031 | normal; oily; combination; sensitive |
+| S032 | normal; dry; combination; sensitive |
+| S033 | normal; oily; dry; combination; sensitive |
+| S034 | normal; oily; combination |
+| S035 | normal; oily; combination |
+| S036 | normal; oily; combination; sensitive |
+| S037 | normal; oily; combination |
+| S038 | normal; dry; sensitive |
+| S039 | normal; oily; combination; sensitive |
+| S040 | normal; oily; combination; sensitive |
+| S041 | normal; dry; sensitive |
+| S042 | oily; combination; sensitive |
+| S043 | normal; dry; sensitive |
+| S044 | normal; oily; combination; sensitive |
+| S045 | normal; oily; combination |
+| S046 | normal; dry; combination; sensitive |
+| S047 | normal; oily; dry; combination |
+| S048 | normal; oily; combination |
+| S049 | normal; dry; sensitive |
+| S050 | normal; dry; combination; sensitive |
 
 ### 7.1 Format Relasi Baris per Baris
 
@@ -348,7 +398,7 @@ Tabel ini menunjukkan pemetaan antara `product_code` dan `skin_concern_code`. Ma
 | S004 | aging; hyperpigmentation |
 | S005 | acne; aging |
 | S006 | aging; hyperpigmentation |
-| S007 | aging; sensitive_irritation |
+| S007 | acne; aging; sensitive_irritation |
 | S008 | acne; aging |
 | S009 | aging; hyperpigmentation |
 | S010 | aging |
@@ -363,7 +413,7 @@ Tabel ini menunjukkan pemetaan antara `product_code` dan `skin_concern_code`. Ma
 | S019 | aging; hyperpigmentation |
 | S020 | acne; aging |
 | S021 | acne; sensitive_irritation; aging |
-| S022 | sensitive_irritation; aging |
+| S022 | acne; sensitive_irritation; aging |
 | S023 | acne; hyperpigmentation; aging |
 | S024 | sensitive_irritation; aging |
 | S025 | acne; sensitive_irritation; aging |
@@ -372,6 +422,26 @@ Tabel ini menunjukkan pemetaan antara `product_code` dan `skin_concern_code`. Ma
 | S028 | acne; aging |
 | S029 | hyperpigmentation; aging |
 | S030 | aging; hyperpigmentation |
+| S031 | - |
+| S032 | - |
+| S033 | - |
+| S034 | - |
+| S035 | - |
+| S036 | - |
+| S037 | hyperpigmentation |
+| S038 | - |
+| S039 | acne |
+| S040 | acne |
+| S041 | - |
+| S042 | acne |
+| S043 | - |
+| S044 | acne |
+| S045 | acne; hyperpigmentation |
+| S046 | hyperpigmentation |
+| S047 | - |
+| S048 | - |
+| S049 | - |
+| S050 | acne; hyperpigmentation |
 
 ### 8.1 Format Relasi Baris per Baris
 
@@ -454,30 +524,50 @@ Tabel ini berisi ringkasan kandungan per produk. Bagian `active` berisi kandunga
 | S004 | Hyaluronic Acid; Royal Jelly Extract; Glycerin | Ethylhexyl Methoxycinnamate; Ethylhexyl Triazone; DHHB; Tinosorb S | Alcohol; Fragrance |
 | S005 | Rice Extract; Trehalose; Kaolin | Avobenzone; Ethylhexyl Methoxycinnamate; Octocrylene | Octocrylene; DMDM Hydantoin; Phenoxyethanol |
 | S006 | Tocopheryl Acetate; Arginine; Panthenol | DHHB; Ethylhexyl Salicylate; MBBT; Ethylhexyl Triazone | Chemical UV Filters; Phenoxyethanol |
-| S007 | Sunflower Sprout; Tara Spinosa; Allantoin | Ethylhexyl Methoxycinnamate; Avobenzone; Octocrylene | Octocrylene; Phenoxyethanol; Flavour |
-| S008 | L-Carnitine; Licorice Extract; Tocopheryl Acetate | Homosalate; Avobenzone; Ethylhexyl Salicylate; Octocrylene | Alcohol Denat.; Homosalate; Octocrylene |
-| S009 | Vitamin E; Sebum Absorber | Octocrylene; Homosalate; Tinosorb S; Avobenzone | Octocrylene; Homosalate; Fragrance |
-| S010 | Avotriplex Technology; Aloe Vera; Tocopheryl Acetate | Octocrylene; Benzophenone-3; Avobenzone | Benzophenone-3; Octocrylene; Fragrance |
-| S011 | 5X Ceramide; Hyaluronic Acid; Centella Asiatica | Tinosorb S; Tinosorb M | Phenoxyethanol; Chemical UV Filters |
-| S012 | Improved Hyaluronic Acid; Collagen | Zinc Oxide; Ethylhexyl Methoxycinnamate; DHHB | Methylparaben; Propylparaben |
-| S013 | Hyaluronic Acid; Betaine; Allantoin | Titanium Dioxide; Ethylhexyl Methoxycinnamate | Titanium Dioxide; Pigment/Tint; Phenoxyethanol |
-| S014 | Ceramide; Tremella; Niacinamide | Ethylhexyl Methoxycinnamate; Octocrylene; Tinosorb S; Zinc Oxide | Octocrylene; Phenoxyethanol; Retinol |
-| S015 | Improved Hyaluronic Acid; Tranexamic Acid | Zinc Oxide; Ethylhexyl Methoxycinnamate; DHHB | Paraben; Chemical UV Filters |
-| S016 | Improved Hyaluronic Acid; Vitamin E; Allantoin | Zinc Oxide; Ethylhexyl Methoxycinnamate; DHHB | Paraben; Chemical UV Filters |
-| S017 | Hyaluronic Acid; Vitamin C; Fine Strobe Pearl | Zinc Oxide; Ethylhexyl Methoxycinnamate; DHHB | Pigment/Tone-Up Ingredients; Fragrance |
-| S018 | Mugwort; Centella Asiatica; Salicylic Acid | Titanium Dioxide; Ethylhexyl Methoxycinnamate; Avobenzone; Tinosorb S | Salicylic Acid; Octocrylene; Phenoxyethanol |
-| S019 | Glycerin; Green Tea Extract; Hyaluronic Acid | Zinc Oxide; Octocrylene; Ethylhexyl Salicylate; Titanium Dioxide | Alcohol; Octocrylene; Fragrance |
-| S020 | Tocopheryl Acetate; Silica | Homosalate; Benzophenone-3; Octocrylene; Avobenzone | Benzophenone-3; Octocrylene; Fragrance |
-| S021 | Allantoin; Panthenol; Glycerin | Zinc Oxide; Titanium Dioxide | Mineral Filter/White Cast |
-| S022 | Microbiome Technology; Panthenol; Bisabolol | Zinc Oxide; Titanium Dioxide | Mineral Filter/White Cast |
-| S023 | Aloe Vera; Allantoin | Ethylhexyl Methoxycinnamate | Fragrance; Chemical UV Filters |
-| S024 | Bisabolol; Oat Extract; Green Tea | Zinc Oxide | Mineral Filter/White Cast |
-| S025 | Ceramide; Aloe Vera; Fermented Ingredient | Zinc Oxide; Titanium Dioxide | Mineral Filter/White Cast |
-| S026 | Heartleaf Extract; Intelligent DNA Guardian; Tocopherol | Zinc Oxide | Mineral Filter/White Cast |
-| S027 | Niacinamide; Panthenol; Ceramide NP | Zinc Oxide | Mineral Filter/White Cast |
-| S028 | Peptide Complex; Hyaluronic Acid; Panthenol | Zinc Oxide | Phenoxyethanol; Mineral Filter/White Cast |
-| S029 | Mexoryl 400; Melasyl; Thermal Water | Mexoryl 400; Mexoryl SX; Uvinul T 150; Tinosorb S | Alcohol Denat.; Fragrance |
-| S030 | Centella; Bera Mineral; SkinBoostDNA | Ethylhexyl Methoxycinnamate; Octocrylene; Avobenzone | Octocrylene; Fragrance; Phenoxyethanol |
+| S007 | Allantoin; Sunflower Sprout; Tara Spinosa; Tocopherol | DHHB; Ethylhexyl Triazone; Tinosorb M; Diethylhexyl Butamido Triazone | Fragrance; Phenoxyethanol |
+| S008 | L-Carnitine; Licorice Extract; Tocopheryl Acetate | Homosalate; Avobenzone; Ethylhexyl Salicylate; Octocrylene | Alcohol Denat. |
+| S009 | Tocopherol; Sebum Absorber | Octocrylene; Homosalate; Tinosorb S; Avobenzone | Fragrance |
+| S010 | Avotriplex Technology; Aloe Vera; Tocopheryl Acetate | Octocrylene; Benzophenone-3; Avobenzone | Fragrance |
+| S011 | 5X Ceramide; Centella Asiatica; Hyaluronic Acid; Allantoin; Bisabolol; Ectoin | Ethylhexyl Methoxycinnamate; Ethylhexyl Triazone; Tinosorb M; Tinosorb S | - |
+| S012 | Hyaluronic Acid; Collagen | Zinc Oxide; Ethylhexyl Methoxycinnamate; DHHB | Methylparaben; Propylparaben |
+| S013 | Hyaluronic Acid; Betaine; Allantoin | Titanium Dioxide; Ethylhexyl Methoxycinnamate | Phenoxyethanol |
+| S014 | Ceramide NP; Tremella; Niacinamide | Ethylhexyl Methoxycinnamate; Octocrylene; Tinosorb S; Zinc Oxide | Phenoxyethanol; Retinol |
+| S015 | Hyaluronic Acid; Tranexamic Acid | Zinc Oxide; Ethylhexyl Methoxycinnamate; DHHB | Methylparaben |
+| S016 | Hyaluronic Acid; Tocopherol; Allantoin | Zinc Oxide; Ethylhexyl Methoxycinnamate; DHHB | Methylparaben |
+| S017 | Hyaluronic Acid; Ascorbic Acid; Fine Strobe Pearl | Zinc Oxide; Ethylhexyl Methoxycinnamate; DHHB | Fragrance |
+| S018 | Mugwort; Centella Asiatica; Salicylic Acid | Titanium Dioxide; Ethylhexyl Methoxycinnamate; Avobenzone; Tinosorb S | Phenoxyethanol |
+| S019 | Glycerin; Green Tea Extract; Hyaluronic Acid | Zinc Oxide; Octocrylene; Ethylhexyl Salicylate; Titanium Dioxide | Alcohol; Fragrance |
+| S020 | Tocopheryl Acetate; Silica | Homosalate; Benzophenone-3; Octocrylene; Avobenzone | Fragrance |
+| S021 | Allantoin; Panthenol; Glycerin | Zinc Oxide; Titanium Dioxide | - |
+| S022 | Microbiome Technology; Panthenol; Bisabolol | Zinc Oxide; Titanium Dioxide | Phenoxyethanol |
+| S023 | Aloe Vera; Panthenol | Ethylhexyl Methoxycinnamate; DHHB | Alcohol; Fragrance; Phenoxyethanol |
+| S024 | Bisabolol; Oat Extract; Green Tea Extract | Zinc Oxide | - |
+| S025 | Ceramide NP; Aloe Vera; Fermented Ingredient | Zinc Oxide; Titanium Dioxide | - |
+| S026 | Heartleaf Extract; Intelligent DNA Guardian; Tocopherol | Zinc Oxide | - |
+| S027 | Niacinamide; Panthenol; Ceramide NP | Zinc Oxide | - |
+| S028 | Peptide Complex; Hyaluronic Acid; Panthenol | Zinc Oxide | Phenoxyethanol |
+| S029 | Mexoryl 400; Melasyl; Thermal Water | Mexoryl 400; Mexoryl SX; Ethylhexyl Triazone; Tinosorb S | Alcohol Denat.; Fragrance |
+| S030 | Centella Asiatica; Bera Mineral; SkinBoostDNA | Ethylhexyl Methoxycinnamate; Octocrylene; Avobenzone | Fragrance; Phenoxyethanol |
+| S031 | 5X Ceramide; Centella Asiatica; Bisabolol; Aloe Vera | Homosalate; Ethylhexyl Methoxycinnamate; Ethylhexyl Salicylate; Ethylhexyl Triazone | - |
+| S032 | Lecithin | Avobenzone; Ethylhexyl Methoxycinnamate; Benzophenone-4; Octocrylene; Titanium Dioxide | Fragrance; DMDM Hydantoin; Phenoxyethanol |
+| S033 | Centella Asiatica; Ceramide NP; Hyaluronic Acid; Ectoin | Avobenzone; Octocrylene | Phenoxyethanol |
+| S034 | Glycerin; Tocopherol | Homosalate; Octocrylene; Avobenzone; Ethylhexyl Salicylate; Tinosorb S; DHHB; Ethylhexyl Triazone | Alcohol Denat.; Fragrance |
+| S035 | Squalane | Ethylhexyl Methoxycinnamate; DHHB; Ethylhexyl Triazone; Polysilicone-15; Tinosorb S | Alcohol; Fragrance |
+| S036 | Centella Asiatica; Hyaluronic Acid; Bisabolol; Tocopheryl Acetate; Silica | DHHB; Ethylhexyl Triazone; Polysilicone-15; Tinosorb S | - |
+| S037 | Alpha-Arbutin; Bisabolol; Glycerin | Zinc Oxide; Ethylhexyl Methoxycinnamate; Ethylhexyl Salicylate; DHHB; Ethylhexyl Triazone | Phenoxyethanol; Fragrance |
+| S038 | Dipotassium Glycyrrhizate; Hyaluronic Acid; Glycerin; Tocopherol; Silica | Zinc Oxide; Titanium Dioxide; Ethylhexyl Triazone; DHHB; Tinosorb S | - |
+| S039 | Tocopherol | Ethylhexyl Methoxycinnamate; DHHB; Tinosorb S; Ethylhexyl Triazone; Tinosorb M; Titanium Dioxide | Alcohol Denat. |
+| S040 | Ectoin; Glycerin; Tocopherol | Diethylhexyl Butamido Triazone; DHHB; Tinosorb S | - |
+| S041 | Glycerin; Hyaluronic Acid; Tocopherol | Homosalate; Ethylhexyl Salicylate; Octocrylene; Avobenzone | Phenoxyethanol |
+| S042 | Bakuchiol; Ectoin; Bisabolol; Hyaluronic Acid; Glycerin | Ethylhexyl Methoxycinnamate; Avobenzone; Ethylhexyl Triazone; Octocrylene | Phenoxyethanol |
+| S043 | 5X Ceramide; Centella Asiatica; Squalane; Ectoin; Hyaluronic Acid | Ethylhexyl Methoxycinnamate; Avobenzone; Ethylhexyl Triazone; Octocrylene | Phenoxyethanol |
+| S044 | Centella Asiatica; Trehalose; Silica; Glycerin; Lecithin | Avobenzone; Ethylhexyl Methoxycinnamate; Octocrylene; Ethylhexyl Salicylate; Homosalate | Phenoxyethanol |
+| S045 | Niacinamide; Allantoin; Ascorbic Acid; Glycerin | Ethylhexyl Methoxycinnamate; Avobenzone; Octocrylene | Phenoxyethanol; Fragrance |
+| S046 | Ascorbic Acid; Hyaluronic Acid; Ectoin; Allantoin; Tocopheryl Acetate | Ethylhexyl Methoxycinnamate; Avobenzone; Octocrylene | Phenoxyethanol |
+| S047 | Collagen; Hyaluronic Acid; Mugwort; Tocopheryl Acetate | DHHB; Ethylhexyl Methoxycinnamate; Tinosorb S; Ethylhexyl Triazone | Alcohol; Phenoxyethanol; Fragrance |
+| S048 | Royal Jelly Extract; Hyaluronic Acid; Tocopherol; Arginine | Ethylhexyl Methoxycinnamate; Ethylhexyl Triazone; DHHB | Alcohol; Fragrance; Phenoxyethanol; Methylparaben |
+| S049 | Ceramide NP; Dipotassium Glycyrrhizate; Tocopherol; Lecithin | Zinc Oxide | - |
+| S050 | Niacinamide; Rice Extract; Fermented Ingredient; Tocopherol; Glycerin | DHHB; Ethylhexyl Triazone; Tinosorb S; Diethylhexyl Butamido Triazone | - |
 
 ### 9.1 Format Relasi Baris per Baris
 
@@ -735,19 +825,20 @@ Dataset ini **tidak langsung mengisi** tabel berikut:
 
 Tabel tersebut akan terisi ketika pengguna mengisi form rekomendasi pada aplikasi. Dengan demikian, dataset awal hanya digunakan sebagai data produk dan data master untuk proses *Rule-Based Scoring*.
 
-## 11. Catatan Validasi Dataset
+## 11. Catatan Validasi Dataset (Pasca-Perbaikan & Ekspansi)
 
 | Validasi | Hasil |
 |---|---|
-| Jumlah produk | 30 |
+| Jumlah produk | 50 (`S001–S050`) |
 | Physical | 8 |
-| Chemical | 13 |
-| Hybrid | 9 |
-| Water resistant | 8 |
-| Non-comedogenic | 13 |
+| Chemical | 29 |
+| Hybrid | 13 |
+| Water resistant | 17 (termasuk 11 *very water-resistant*) |
+| Non-comedogenic | 21 |
 | Jenis kulit di luar standar | 0 |
 | Masalah kulit di luar standar | 0 |
-| Baris product_ingredients | 239 |
+| Skrip migrasi SQL | `supabase/migrations/20261202000000_clean_and_expand_50_products.sql` |
+
 ## 12. Kesimpulan
 
-Dataset ini sudah dapat digunakan sebagai data awal sistem rekomendasi sunscreen karena kategori jenis kulit, masalah kulit, jenis sunscreen, tekstur, hasil akhir, dan kandungan sudah distandarkan. Produk juga sudah dibagi ke dalam 30 data yang seimbang, sehingga proses *hard filter*, *scoring*, dan ranking dapat berjalan lebih konsisten.
+Dataset ini telah dibersihkan dari duplikasi/anomali bahan (`ingredients`) dan diperluas dari 30 menjadi **50 produk sunscreen aktif terdaftar BPOM**. Variasi kesembilan tekstur, ketahanan air (*water-resistant* / *very water-resistant*), serta kesesuaian bagi kulit sensitif, kering, dan berjerawat telah terpenuhi secara seimbang sehingga proses *Rule-Based Scoring* dan evaluasi `Precision@3` dapat berjalan secara konsisten.
