@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/routes/app_router.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bar.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
@@ -22,10 +25,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static const int _homePreviewLimit = 8;
+
   final ScrollController _scrollController = ScrollController();
   double _scrollOffset = 0.0;
-  int _displayedCount = 8;
-  bool _isLoadingMore = false;
 
   @override
   void initState() {
@@ -46,44 +49,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onScroll() {
-    if (_scrollController.hasClients) {
-      final offset = _scrollController.offset;
-      if (offset <= 40.0) {
-        setState(() {
-          _scrollOffset = offset;
-        });
-      } else if (_scrollOffset < 40.0) {
-        setState(() {
-          _scrollOffset = 40.0;
-        });
-      }
-
-      // Lazy loading trigger saat scroll mendekati batas bawah
-      if (_scrollController.position.pixels >=
-          _scrollController.position.maxScrollExtent - 200) {
-        _loadMoreProducts();
-      }
-    }
-  }
-
-  void _loadMoreProducts() {
-    final recommendation = context.read<RecommendationProvider>();
-    final location = context.read<HomeLocationProvider>();
-    final allProducts = recommendation.getSunscreensForUv(location.uvIndex);
-
-    if (!_isLoadingMore && _displayedCount < allProducts.length) {
+    if (!_scrollController.hasClients) return;
+    final clamped = _scrollController.offset.clamp(0.0, 40.0);
+    if (clamped != _scrollOffset) {
       setState(() {
-        _isLoadingMore = true;
-      });
-
-      // Micro-delay agar animasi indikator lazy loading berjalan mulus
-      Future.delayed(const Duration(milliseconds: 350), () {
-        if (mounted) {
-          setState(() {
-            _displayedCount = (_displayedCount + 4).clamp(0, allProducts.length);
-            _isLoadingMore = false;
-          });
-        }
+        _scrollOffset = clamped;
       });
     }
   }
@@ -116,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return const SizedBox.shrink();
     }
 
-    final visibleProducts = products.take(_displayedCount).toList();
+    final visibleProducts = products.take(_homePreviewLimit).toList();
 
     return Column(
       children: [
@@ -137,21 +107,14 @@ class _HomeScreenState extends State<HomeScreen> {
             },
           ),
         ),
-        if (_isLoadingMore) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 16, bottom: 8),
-            child: Center(
-              child: SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: context.colors.primary,
-                ),
-              ),
-            ),
+        AppSpacing.v16,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: _ViewAllProductsButton(
+            totalCount: products.length,
+            onTap: () => context.push(AppRouter.productsPath),
           ),
-        ],
+        ),
       ],
     );
   }
@@ -211,6 +174,58 @@ class _HomeScreenState extends State<HomeScreen> {
               recommendation.isLoading,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ViewAllProductsButton extends StatelessWidget {
+  final int totalCount;
+  final VoidCallback onTap;
+
+  const _ViewAllProductsButton({
+    required this.totalCount,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: context.colors.surfaceContainerLowest,
+      borderRadius: AppRadius.br24,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.br24,
+        child: Container(
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.br24,
+            border: Border.all(
+              color: context.colors.outline.withValues(alpha: 0.14),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Lihat Semua Produk ($totalCount)',
+                style: context.text.titleSmall?.copyWith(
+                  color: context.colors.onSurface,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              HugeIcon(
+                icon: HugeIcons.strokeRoundedArrowRight02,
+                color: context.colors.onSurface,
+                size: 20,
+              ),
+            ],
+          ),
         ),
       ),
     );

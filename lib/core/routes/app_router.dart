@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:recommendation_app/features/auth/provider/auth_provider.dart';
 import 'package:recommendation_app/features/auth/presentation/screens/auth_screen.dart';
 import 'package:recommendation_app/features/auth/presentation/screens/splash_screen.dart';
+import 'package:recommendation_app/features/home/screens/product_catalog_screen.dart';
 import 'package:recommendation_app/features/navigations/screens/navigation_screen.dart';
 import 'package:recommendation_app/features/rekomendasi/screens/create_recommendation_screen.dart';
 import 'package:recommendation_app/features/rekomendasi/screens/result_recommendation_screen.dart';
@@ -13,6 +14,7 @@ class AppRouter {
   static const String registerPath = '/register';
   static const String forgotPasswordPath = '/forgot-password';
   static const String homePath = '/home';
+  static const String productsPath = '/products';
   static const String createRecommendationPath = '/create-recommendation';
   static const String recommendationResultPath = '/recommendation-result';
 
@@ -22,6 +24,7 @@ class AppRouter {
   static const String registerName = 'register';
   static const String forgotPasswordName = 'forgot-password';
   static const String homeName = 'home';
+  static const String productsName = 'products';
   static const String createRecommendationName = 'create-recommendation';
   static const String recommendationResultName = 'recommendation-result';
 
@@ -60,6 +63,11 @@ class AppRouter {
           path: homePath,
           name: homeName,
           builder: (context, state) => const NavigationScreen(),
+        ),
+        GoRoute(
+          path: productsPath,
+          name: productsName,
+          builder: (context, state) => const ProductCatalogScreen(),
         ),
         GoRoute(
           path: createRecommendationPath,

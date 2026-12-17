@@ -11,6 +11,9 @@ class AppSearchBar extends StatelessWidget {
   final VoidCallback? onFilterTap;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final bool showClearButton;
+  final VoidCallback? onClear;
+  final int activeFilterCount;
 
   const AppSearchBar({
     super.key,
@@ -19,12 +22,23 @@ class AppSearchBar extends StatelessWidget {
     this.onFilterTap,
     this.onChanged,
     this.onSubmitted,
+    this.showClearButton = false,
+    this.onClear,
+    this.activeFilterCount = 0,
   });
 
   @override
   Widget build(BuildContext context) {
+    final hasActiveFilter = activeFilterCount > 0;
+    final filterBg = hasActiveFilter
+        ? context.colors.onSurface
+        : context.colors.primaryContainer;
+    final filterFg = hasActiveFilter
+        ? context.colors.surface
+        : context.colors.onPrimaryContainer;
+
     return AppContainer(
-      opacity: 0.8,
+      opacity: 0.85,
       showBorder: false,
       showShadow: false,
       width: double.infinity,
@@ -62,25 +76,75 @@ class AppSearchBar extends StatelessWidget {
               ),
             ),
           ),
-          AppSpacing.h12,
-          Material(
-            color: context.colors.primaryContainer,
-            shape: const CircleBorder(),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onFilterTap,
-              child: SizedBox(
-                width: 42,
-                height: 42,
-                child: Center(
-                  child: HugeIcon(
-                    icon: HugeIcons.strokeRoundedSlidersHorizontal,
-                    size: 18,
-                    color: context.colors.onPrimaryContainer,
-                  ),
+          if (showClearButton) ...[
+            AppSpacing.h8,
+            InkWell(
+              onTap: onClear,
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Icon(
+                  Icons.close_rounded,
+                  size: 18,
+                  color: context.colors.outline,
                 ),
               ),
             ),
+          ],
+          AppSpacing.h8,
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Material(
+                color: filterBg,
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onFilterTap,
+                  child: SizedBox(
+                    width: 42,
+                    height: 42,
+                    child: Center(
+                      child: HugeIcon(
+                        icon: HugeIcons.strokeRoundedSlidersHorizontal,
+                        size: 18,
+                        color: filterFg,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (hasActiveFilter)
+                Positioned(
+                  top: -2,
+                  right: -2,
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minWidth: 18,
+                      minHeight: 18,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    decoration: BoxDecoration(
+                      color: context.colors.primary,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: context.colors.surfaceContainerLowest,
+                        width: 1.5,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      activeFilterCount.toString(),
+                      style: context.text.labelSmall?.copyWith(
+                        color: context.colors.onPrimary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
