@@ -111,7 +111,6 @@ class _HomeScreenState extends State<HomeScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: _ViewAllProductsButton(
-            totalCount: products.length,
             onTap: () => context.push(AppRouter.productsPath),
           ),
         ),
@@ -181,11 +180,9 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _ViewAllProductsButton extends StatelessWidget {
-  final int totalCount;
   final VoidCallback onTap;
 
   const _ViewAllProductsButton({
-    required this.totalCount,
     required this.onTap,
   });
 
@@ -212,11 +209,10 @@ class _ViewAllProductsButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Lihat Semua Produk ($totalCount)',
+                'Lihat Semua Produk',
                 style: context.text.titleSmall?.copyWith(
                   color: context.colors.onSurface,
                   fontWeight: FontWeight.w600,
-                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               HugeIcon(

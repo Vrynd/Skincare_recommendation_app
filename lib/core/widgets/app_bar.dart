@@ -9,6 +9,8 @@ import 'package:recommendation_app/features/auth/provider/auth_provider.dart';
 
 class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
+  final Widget? titleWidget;
+  final double? titleSpacing;
   final String? initialName;
   final double scrollOffset;
   final double toolbarHeight;
@@ -22,6 +24,8 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   const AppAppBar({
     super.key,
     required this.title,
+    this.titleWidget,
+    this.titleSpacing,
     this.initialName,
     this.scrollOffset = 0.0,
     this.toolbarHeight = 65.0,
@@ -43,18 +47,20 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       leadingWidth: leadingWidth,
       automaticallyImplyLeading: automaticallyImplyLeading,
       toolbarHeight: toolbarHeight,
+      titleSpacing: titleSpacing,
       elevation: (scrollOffset / 40.0).clamp(0.0, 1.0) * 1.5,
       scrolledUnderElevation: 0,
       shadowColor: context.colors.shadow.withValues(
         alpha: (scrollOffset / 40.0).clamp(0.0, 1.0) * 0.12,
       ),
       backgroundColor: context.colors.lightBackground,
-      title: Text(
-        title,
-        style: context.text.headlineMedium?.copyWith(
-          color: context.colors.onSurface,
-        ),
-      ),
+      title: titleWidget ??
+          Text(
+            title,
+            style: context.text.headlineMedium?.copyWith(
+              color: context.colors.onSurface,
+            ),
+          ),
       actions: actions ?? [
         Padding(
           padding: const EdgeInsets.only(right: 20),
