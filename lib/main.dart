@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:recommendation_app/core/routes/app_router.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/features/auth/provider/auth_provider.dart';
+import 'package:recommendation_app/features/home/provider/bookmark_provider.dart';
 import 'package:recommendation_app/features/home/provider/home_location_provider.dart';
 import 'package:recommendation_app/features/rekomendasi/provider/recommendation_provider.dart';
 import 'package:recommendation_app/features/rekomendasi/provider/recommendation_form_provider.dart';
@@ -32,6 +33,14 @@ void main() async {
         ChangeNotifierProvider(create: (_) => RecommendationFormProvider()),
         ChangeNotifierProvider(create: (_) => NavigationProvider()),
         ChangeNotifierProvider(create: (_) => HistoryProvider()),
+        ChangeNotifierProxyProvider<AuthProvider, BookmarkProvider>(
+          create: (_) => BookmarkProvider()..syncUser(authProvider.currentUser?.idUser),
+          update: (_, auth, previous) {
+            final provider = previous ?? BookmarkProvider();
+            provider.syncUser(auth.currentUser?.idUser);
+            return provider;
+          },
+        ),
       ],
       child: MyApp(authProvider: authProvider),
     ),

@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/routes/app_router.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_avatar.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
 import 'package:recommendation_app/core/widgets/app_radius.dart';
 import 'package:recommendation_app/features/auth/provider/auth_provider.dart';
+import 'package:recommendation_app/features/home/provider/bookmark_provider.dart';
 
 class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -14,7 +17,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? initialName;
   final double scrollOffset;
   final double toolbarHeight;
-  final VoidCallback? onNotificationPressed;
+  final VoidCallback? onBookmarkPressed;
   final VoidCallback? onProfilePressed;
   final Widget? leading;
   final double? leadingWidth;
@@ -29,7 +32,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.initialName,
     this.scrollOffset = 0.0,
     this.toolbarHeight = 65.0,
-    this.onNotificationPressed,
+    this.onBookmarkPressed,
     this.onProfilePressed,
     this.leading,
     this.leadingWidth,
@@ -41,6 +44,9 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final user = authProvider.currentUser;
+    final bookmarkCount = context.select<BookmarkProvider, int>(
+      (provider) => provider.count,
+    );
 
     return AppBar(
       leading: leading,
@@ -78,7 +84,8 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: onNotificationPressed,
+                    onTap: onBookmarkPressed ??
+                        () => context.push(AppRouter.favoritesPath),
                     borderRadius: BorderRadius.circular(100),
                     child: AppContainer(
                       color: Colors.transparent,
@@ -88,12 +95,32 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
                       height: 46,
                       padding: EdgeInsets.zero,
                       shape: BoxShape.circle,
-                      child: Center(
-                        child: HugeIcon(
-                          icon: HugeIcons.strokeRoundedNotificationBubble,
-                          size: 22,
-                          color: context.colors.onSurface,
-                        ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          HugeIcon(
+                            icon: HugeIcons.strokeRoundedBookmark02,
+                            size: 22,
+                            color: context.colors.onSurface,
+                          ),
+                          if (bookmarkCount > 0)
+                            Positioned(
+                              top: 10,
+                              right: 10,
+                              child: Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF59E0B),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: context.colors.surfaceContainerLowest,
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),

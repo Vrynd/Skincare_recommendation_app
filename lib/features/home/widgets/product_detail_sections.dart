@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:provider/provider.dart';
 import 'package:recommendation_app/core/themes/app_colors.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/utils/product_asset_util.dart';
@@ -10,6 +11,7 @@ import 'package:recommendation_app/core/widgets/app_radius.dart';
 import 'package:recommendation_app/core/widgets/app_snackbar.dart';
 import 'package:recommendation_app/core/widgets/app_spacing.dart';
 import 'package:recommendation_app/features/home/models/product_detail.dart';
+import 'package:recommendation_app/features/home/provider/bookmark_provider.dart';
 
 class ProductDetailStickyTopBar extends StatelessWidget {
   final ProductDetailModel product;
@@ -37,6 +39,9 @@ class ProductDetailStickyTopBar extends StatelessWidget {
     final badgeColor =
         isDark ? const Color(0xFF3FC07A) : const Color(0xFF247B50);
     final bpom = product.bpomNumber;
+    final isBookmarked = context.select<BookmarkProvider, bool>(
+      (provider) => provider.isBookmarked(product.productId),
+    );
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -57,42 +62,71 @@ class ProductDetailStickyTopBar extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Flexible(
-          child: _GlassSurface(
-            height: 44,
-            borderRadius: BorderRadius.circular(22),
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            onTap: bpom == '-' ? null : () => _copyBpom(context),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.verified_user_outlined,
-                  size: 16,
-                  color: badgeColor,
-                ),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    'BPOM $bpom',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.text.labelMedium?.copyWith(
-                      color: context.colors.onSurface,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: _GlassSurface(
+                  height: 44,
+                  borderRadius: BorderRadius.circular(22),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  onTap: bpom == '-' ? null : () => _copyBpom(context),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.verified_user_outlined,
+                        size: 16,
+                        color: badgeColor,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'BPOM $bpom',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.text.labelMedium?.copyWith(
+                            color: context.colors.onSurface,
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                      if (bpom != '-') ...[
+                        const SizedBox(width: 6),
+                        Icon(
+                          Icons.copy_rounded,
+                          size: 13,
+                          color: context.colors.outline,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                if (bpom != '-') ...[
-                  const SizedBox(width: 6),
-                  Icon(
-                    Icons.copy_rounded,
-                    size: 13,
-                    color: context.colors.outline,
+              ),
+              const SizedBox(width: 8),
+              _GlassSurface(
+                width: 44,
+                height: 44,
+                borderRadius: BorderRadius.circular(22),
+                onTap: product.productId.isEmpty
+                    ? null
+                    : () => context
+                        .read<BookmarkProvider>()
+                        .toggleBookmark(product.productId),
+                child: Center(
+                  child: Icon(
+                    isBookmarked
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_outline_rounded,
+                    size: 20,
+                    color: isBookmarked
+                        ? const Color(0xFFF59E0B)
+                        : context.colors.onSurface,
                   ),
-                ],
-              ],
-            ),
+                ),
+              ),
+            ],
           ),
         ),
       ],

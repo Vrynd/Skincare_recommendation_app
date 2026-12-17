@@ -1,9 +1,11 @@
 import 'dart:ui';
+import 'package:provider/provider.dart';
 import 'package:recommendation_app/core/utils/product_asset_util.dart';
 import 'package:flutter/material.dart';
 import 'package:recommendation_app/core/themes/app_colors.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_radius.dart';
+import 'package:recommendation_app/features/home/provider/bookmark_provider.dart';
 
 class HomeRecommendationCard extends StatefulWidget {
   final Map<String, dynamic> product;
@@ -21,7 +23,6 @@ class HomeRecommendationCard extends StatefulWidget {
 
 class _HomeRecommendationCardState extends State<HomeRecommendationCard> {
   bool _isHovered = false;
-  bool _isFavorite = false;
 
   Color _getBrandColor(String brandName) {
     const accents = [
@@ -181,9 +182,13 @@ class _HomeRecommendationCardState extends State<HomeRecommendationCard> {
     final spf = widget.product['spf'] as int? ?? 30;
     final paGrade = widget.product['pa_grade'] as String? ?? 'PA+++';
     final productCode = widget.product['product_code'] as String? ?? '';
+    final productId = (widget.product['product_id'] ?? '').toString();
     final texture = widget.product['texture'] as String? ?? '';
     final imageUrl = widget.product['image_url'] as String?;
     final brandColor = _getBrandColor(brand);
+    final isFavorite = context.select<BookmarkProvider, bool>(
+      (provider) => provider.isBookmarked(productId),
+    );
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final badgeBg = isDark ? const Color(0xFF3F2D0B) : const Color(0xFFFEF3C7);
@@ -371,9 +376,11 @@ class _HomeRecommendationCardState extends State<HomeRecommendationCard> {
                     Material(
                       color: Colors.transparent,
                       child: InkWell(
-                        onTap: () {
-                          setState(() => _isFavorite = !_isFavorite);
-                        },
+                        onTap: productId.isEmpty
+                            ? null
+                            : () => context
+                                .read<BookmarkProvider>()
+                                .toggleBookmark(productId),
                         borderRadius: BorderRadius.circular(20),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(20),
@@ -410,7 +417,7 @@ class _HomeRecommendationCardState extends State<HomeRecommendationCard> {
                                     blurRadius: 6,
                                     offset: const Offset(0, 2),
                                   ),
-                                  if (_isFavorite)
+                                  if (isFavorite)
                                     BoxShadow(
                                       color: const Color(0xFFF59E0B)
                                           .withValues(alpha: 0.35),
@@ -421,11 +428,11 @@ class _HomeRecommendationCardState extends State<HomeRecommendationCard> {
                               ),
                               alignment: Alignment.center,
                               child: Icon(
-                                _isFavorite
+                                isFavorite
                                     ? Icons.bookmark_rounded
                                     : Icons.bookmark_outline_rounded,
                                 size: 16,
-                                color: _isFavorite
+                                color: isFavorite
                                     ? const Color(0xFFF59E0B)
                                     : (isDark
                                         ? Colors.white.withValues(alpha: 0.9)
