@@ -353,25 +353,125 @@ class RecommendationService {
     }
   }
 
+  static const String _productDetailSelect = '''
+    product_id,
+    product_code,
+    brand_name,
+    product_name,
+    bpom_number,
+    spf,
+    pa_grade,
+    texture,
+    sunscreen_type,
+    finish,
+    is_water_resistant,
+    is_very_water_resistant,
+    is_non_comedogenic,
+    is_oil_free,
+    product_skin_types (
+      skin_types (skin_type_code, skin_type_name)
+    ),
+    product_skin_concerns (
+      skin_concerns (skin_concern_code, skin_concern_name)
+    ),
+    product_ingredients (
+      ingredients (ingredient_code, ingredient_name, category)
+    )
+  ''';
+
+  Map<String, dynamic> _mapProductItem(dynamic item) {
+    final Map<String, dynamic> mutableItem = Map<String, dynamic>.from(item);
+    mutableItem['category'] = 'sunscreen';
+    mutableItem['spf_value'] = mutableItem['spf']?.toString() ?? '15';
+
+    final rawSkinTypes = mutableItem['product_skin_types'];
+    final skinTypes = <String>[];
+    if (rawSkinTypes is List) {
+      for (final row in rawSkinTypes) {
+        if (row is Map && row['skin_types'] is Map) {
+          final st = row['skin_types'] as Map;
+          final code =
+              (st['skin_type_code'] ?? st['skin_type_name'] ?? '').toString();
+          if (code.isNotEmpty && !skinTypes.contains(code)) {
+            skinTypes.add(code);
+          }
+        }
+      }
+    }
+    mutableItem['skin_types'] = skinTypes;
+
+    final rawConcerns = mutableItem['product_skin_concerns'];
+    final skinConcerns = <String>[];
+    if (rawConcerns is List) {
+      for (final row in rawConcerns) {
+        if (row is Map && row['skin_concerns'] is Map) {
+          final sc = row['skin_concerns'] as Map;
+          final code =
+              (sc['skin_concern_code'] ?? sc['skin_concern_name'] ?? '')
+                  .toString();
+          if (code.isNotEmpty && !skinConcerns.contains(code)) {
+            skinConcerns.add(code);
+          }
+        }
+      }
+    }
+    mutableItem['skin_concerns'] = skinConcerns;
+
+    final rawIngredients = mutableItem['product_ingredients'];
+    final ingredients = <Map<String, String>>[];
+    final seenCodes = <String>{};
+    if (rawIngredients is List) {
+      for (final row in rawIngredients) {
+        if (row is Map && row['ingredients'] is Map) {
+          final ing = row['ingredients'] as Map;
+          final code = (ing['ingredient_code'] ?? '').toString().trim();
+          final name = (ing['ingredient_name'] ?? code).toString().trim();
+          final category = (ing['category'] ?? '').toString().trim();
+          final key = code.isNotEmpty ? code : name;
+          if (name.isNotEmpty && seenCodes.add(key)) {
+            ingredients.add({
+              'code': code,
+              'name': name,
+              'category': category,
+            });
+          }
+        }
+      }
+    }
+    mutableItem['ingredients'] = ingredients;
+
+    return mutableItem;
+  }
+
   /// Mengambil daftar semua produk sunscreen aktif dari database
   Future<List<Map<String, dynamic>>> fetchActiveSunscreens() async {
     try {
       final List<dynamic> data = await _supabase
           .from('products')
-          .select('product_id, product_code, brand_name, product_name, spf, pa_grade, texture, sunscreen_type, finish')
+          .select(_productDetailSelect)
           .eq('is_active', true);
 
-      final mappedData = data.map((item) {
-        final Map<String, dynamic> mutableItem = Map<String, dynamic>.from(item);
-        mutableItem['category'] = 'sunscreen';
-        mutableItem['spf_value'] = mutableItem['spf']?.toString() ?? '15';
-        return mutableItem;
-      }).toList();
-
-      return List<Map<String, dynamic>>.from(mappedData);
+      return data.map(_mapProductItem).toList();
     } catch (e) {
       debugPrint('RecommendationService fetchActiveSunscreens error: $e');
       return [];
+    }
+  }
+
+  /// Mengambil detail satu produk sunscreen aktif berdasarkan ID produk
+  Future<Map<String, dynamic>?> fetchProductById(String productId) async {
+    try {
+      final data = await _supabase
+          .from('products')
+          .select(_productDetailSelect)
+          .eq('product_id', productId)
+          .maybeSingle();
+
+      if (data == null) return null;
+      return _mapProductItem(data);
+    } catch (e) {
+      debugPrint('RecommendationService fetchProductById error: $e');
+      return null;
     }
   }
 

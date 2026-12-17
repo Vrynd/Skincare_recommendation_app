@@ -103,7 +103,17 @@ class _HomeScreenState extends State<HomeScreen> {
               childAspectRatio: 0.78,
             ),
             itemBuilder: (context, index) {
-              return HomeRecommendationCard(product: visibleProducts[index]);
+              final product = visibleProducts[index];
+              final productId = (product['product_id'] ?? '').toString();
+              return HomeRecommendationCard(
+                product: product,
+                onTap: productId.isEmpty
+                    ? null
+                    : () => context.push(
+                          '${AppRouter.productDetailPath}/$productId',
+                          extra: product,
+                        ),
+              );
             },
           ),
         ),

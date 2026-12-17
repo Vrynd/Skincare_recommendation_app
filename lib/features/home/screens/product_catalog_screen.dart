@@ -452,7 +452,17 @@ class _ProductCatalogScreenState extends State<ProductCatalogScreen> {
             childAspectRatio: 0.78,
           ),
           itemBuilder: (context, index) {
-            return HomeRecommendationCard(product: filteredProducts[index]);
+            final product = filteredProducts[index];
+            final productId = (product['product_id'] ?? '').toString();
+            return HomeRecommendationCard(
+              product: product,
+              onTap: productId.isEmpty
+                  ? null
+                  : () => context.push(
+                        '${AppRouter.productDetailPath}/$productId',
+                        extra: product,
+                      ),
+            );
           },
         ),
       ),

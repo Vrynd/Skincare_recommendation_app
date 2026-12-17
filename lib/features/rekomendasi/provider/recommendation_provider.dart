@@ -323,6 +323,27 @@ class RecommendationProvider extends ChangeNotifier {
     return list.take(count).toList();
   }
 
+  /// Mengambil detail produk dari cache memori berdasarkan ID
+  Map<String, dynamic>? findSunscreenById(String productId) {
+    for (final item in _dbSunscreens) {
+      if (item['product_id']?.toString() == productId) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  /// Mengambil detail produk berdasarkan ID (dari cache atau Supabase)
+  Future<Map<String, dynamic>?> fetchSunscreenById(String productId) async {
+    final cached = findSunscreenById(productId);
+    if (cached != null &&
+        cached.containsKey('bpom_number') &&
+        cached.containsKey('ingredients')) {
+      return cached;
+    }
+    return _recommendationService.fetchProductById(productId);
+  }
+
   /// Mengambil semua produk sunscreen aktif yang diprioritaskan sesuai indeks UV terkini
   List<Map<String, dynamic>> getSunscreensForUv(double uvIndex) {
     if (_dbSunscreens.isEmpty) return [];
