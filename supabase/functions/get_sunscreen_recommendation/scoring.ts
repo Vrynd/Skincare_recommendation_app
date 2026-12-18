@@ -8,41 +8,46 @@ import { comparePaGrade } from "./utils.ts";
  * - 1.0 jika SPF dan PA memenuhi target perlindungan UV
  * - 0.5 jika hanya salah satu (SPF atau PA) yang memenuhi target
  * - 0.0 jika keduanya tidak memenuhi target
+ * Jika PA tidak tercantum di label (pa_is_assumed), pemenuhan PA hanya
+ * diberi setengah kredit karena datanya belum pasti:
+ * - 0.75 jika SPF terpenuhi dan PA (asumsi) terpenuhi
+ * - 0.25 jika hanya PA (asumsi) yang terpenuhi
  */
 export function calculateUvProtectionScore(
   productSpf: number,
   productPa: string,
   targetSpf: number,
-  targetPa: string
+  targetPa: string,
+  paIsAssumed = false
 ): number {
   const isSpfMet = productSpf >= targetSpf;
   const isPaMet = comparePaGrade(productPa, targetPa);
-  if (isSpfMet && isPaMet) {
-    return 1.0;
-  }
-  if (isSpfMet || isPaMet) {
-    return 0.5;
-  }
-  return 0.0;
+  const paCredit = isPaMet ? (paIsAssumed ? 0.25 : 0.5) : 0;
+  const spfCredit = isSpfMet ? 0.5 : 0;
+  return spfCredit + paCredit;
 }
 
 /**
  * C2: Evaluasi Derajat Kecocokan Jenis Kulit (s_i2)
  * Nilai:
- * - 1.0 jika klaim spesifik produk cocok dengan jenis kulit pengguna
- * - 0.6 jika produk memiliki klaim untuk semua jenis kulit (netral/normal)
+ * - suitability_level (0-1) jika produk memiliki klaim untuk jenis kulit pengguna.
+ *   Klaim tertarget bernilai 1.0, klaim generik "semua jenis kulit" lebih rendah.
+ * - 0.6 jika produk memiliki klaim netral (normal) — dibatasi agar tidak melebihi
+ *   tingkat klaim yang tercatat
  * - 0.0 jika tidak ada kecocokan yang terverifikasi
  */
 export function calculateSkinTypeScore(
   userSkinCode: string,
-  productSkinCodes: string[]
+  productSkinLevels: Record<string, number>
 ): number {
-  if (productSkinCodes.includes(userSkinCode)) {
-    return 1.0;
+  const ownLevel = productSkinLevels[userSkinCode];
+  if (ownLevel !== undefined) {
+    return ownLevel;
   }
   // Formula netral / untuk semua jenis kulit
-  if (productSkinCodes.includes('normal') || productSkinCodes.includes('all_skin_types') || userSkinCode === 'normal') {
-    return 0.6;
+  const neutralLevel = productSkinLevels['normal'] ?? productSkinLevels['all_skin_types'];
+  if (neutralLevel !== undefined || userSkinCode === 'normal') {
+    return Math.min(0.6, neutralLevel ?? 0.6);
   }
   return 0.0;
 }
@@ -85,44 +90,28 @@ export function calculateActivityScore(
 /**
  * C4: Evaluasi Derajat Kecocokan Masalah Kulit (s_i4)
  * Nilai:
- * - 1.0 jika seluruh masalah yang dipilih memiliki klaim pendukung atau tidak ada masalah khusus
- * - 0.5 jika sebagian masalah yang dipilih memiliki klaim pendukung
- * - 0.0 jika tidak ada klaim pendukung yang sesuai
+ * Rata-rata kekuatan klaim (claim_strength 0-1) untuk setiap masalah yang dipilih:
+ * - 1.0 klaim resmi, 0.85 bukti bahan aktif, 0.7 flag formula (non-comedogenic /
+ *   oil-free untuk jerawat), 0.6 label tanpa bukti, 0.0 tidak ada klaim
+ * - 1.0 jika pengguna tidak memilih masalah khusus
+ * Catatan: dukungan non-comedogenic/oil-free untuk jerawat kini disimpan sebagai
+ * data di product_skin_concerns (migration 20261218000000), bukan dihitung di sini.
  */
 export function calculateSkinConcernScore(
   userConcernCodes: string[],
-  productConcernCodes: string[],
-  product: { is_non_comedogenic?: boolean; is_oil_free?: boolean }
+  productConcernStrengths: Record<string, number>
 ): number {
   const activeConcerns = (userConcernCodes || []).filter(c => c && c !== 'none');
   if (activeConcerns.length === 0) {
     return 1.0;
   }
 
-  let matchCount = 0;
+  let total = 0;
   for (const concern of activeConcerns) {
-    if (concern === 'acne') {
-      if (
-        productConcernCodes.includes('acne') ||
-        product.is_non_comedogenic === true ||
-        product.is_oil_free === true
-      ) {
-        matchCount++;
-      }
-    } else if (concern === 'hyperpigmentation') {
-      if (productConcernCodes.includes('hyperpigmentation')) {
-        matchCount++;
-      }
-    } else {
-      if (productConcernCodes.includes(concern)) {
-        matchCount++;
-      }
-    }
+    total += productConcernStrengths[concern] ?? 0;
   }
 
-  if (matchCount === activeConcerns.length) return 1.0;
-  if (matchCount > 0) return 0.5;
-  return 0.0;
+  return Math.round((total / activeConcerns.length) * 100) / 100;
 }
 
 /**
@@ -227,19 +216,19 @@ export function evaluateProduct(
   finishPreference: string | null,
   targetSpf: number | null,
   targetPa: string | null,
-  productSkinCodes: string[],
-  productConcernCodes: string[],
+  productSkinLevels: Record<string, number>,
+  productConcernStrengths: Record<string, number>,
   mode: 'routine' | 'today' = 'routine'
 ): EvaluationResult {
   const isRoutine = mode === 'routine';
 
   // 1. Hitung s_ij untuk kriteria sesuai konteks rekomendasi
   const s_uv = (!isRoutine && targetSpf != null && targetPa != null)
-    ? calculateUvProtectionScore(product.spf, product.pa_grade, targetSpf, targetPa)
+    ? calculateUvProtectionScore(product.spf, product.pa_grade, targetSpf, targetPa, product.pa_is_assumed === true)
     : 0.0;
-  const s_skin = calculateSkinTypeScore(userSkinCode, productSkinCodes);
+  const s_skin = calculateSkinTypeScore(userSkinCode, productSkinLevels);
   const s_activity = calculateActivityScore(activity, product);
-  const s_concern = calculateSkinConcernScore(userConcernCodes, productConcernCodes, product);
+  const s_concern = calculateSkinConcernScore(userConcernCodes, productConcernStrengths);
   const s_texture = isRoutine
     ? calculateTextureScore(texturePreference, product.texture)
     : 0.0;

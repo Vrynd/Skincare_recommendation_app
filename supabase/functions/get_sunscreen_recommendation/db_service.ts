@@ -56,8 +56,8 @@ export async function fetchActiveProducts(adminClient: any): Promise<ActiveProdu
     .from('products')
     .select(`
       *,
-      product_skin_types (skin_type_id),
-      product_skin_concerns (skin_concern_id),
+      product_skin_types (skin_type_id, suitability_level),
+      product_skin_concerns (skin_concern_id, claim_strength),
       product_ingredients (
         ingredient_id,
         ingredients (ingredient_code)

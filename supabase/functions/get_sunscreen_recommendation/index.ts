@@ -146,13 +146,18 @@ Deno.serve(async (req) => {
 
     for (const product of products) {
 
-      const productSkinCodes = product.product_skin_types
-        ?.map((pst: any) => skinTypeMap.get(pst.skin_type_id))
-        .filter(Boolean) || [];
+      // Peta kode -> tingkat klaim (0-1). Default 1.0 bila kolom belum tersedia.
+      const productSkinLevels: Record<string, number> = {};
+      for (const pst of product.product_skin_types ?? []) {
+        const code = skinTypeMap.get(pst.skin_type_id);
+        if (code) productSkinLevels[code] = Number(pst.suitability_level ?? 1);
+      }
 
-      const productConcernCodes = product.product_skin_concerns
-        ?.map((psc: any) => skinConcernMap.get(psc.skin_concern_id))
-        .filter(Boolean) || [];
+      const productConcernStrengths: Record<string, number> = {};
+      for (const psc of product.product_skin_concerns ?? []) {
+        const code = skinConcernMap.get(psc.skin_concern_id);
+        if (code) productConcernStrengths[code] = Number(psc.claim_strength ?? 1);
+      }
 
       // ─────────────────────────────────────
       // MODE 1: REKOMENDASI PRODUK (5 Kriteria Aktif: C2, C3, C4, C5, C6)
@@ -167,8 +172,8 @@ Deno.serve(async (req) => {
         body.finish_preference,
         null,
         null,
-        productSkinCodes,
-        productConcernCodes,
+        productSkinLevels,
+        productConcernStrengths,
         'routine'
       );
 
@@ -193,8 +198,8 @@ Deno.serve(async (req) => {
         body.finish_preference,
         spfMinimum,
         paMinimum,
-        productSkinCodes,
-        productConcernCodes,
+        productSkinLevels,
+        productConcernStrengths,
         'today'
       );
 

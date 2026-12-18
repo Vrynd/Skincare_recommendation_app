@@ -109,10 +109,14 @@ void main() {
       // History
       expect(id.history.today, 'Hari Ini');
       expect(en.history.today, 'Today');
+      expect(id.history.matchPercent(92), '92% Cocok');
+      expect(en.history.matchPercent(92), '92% Match');
 
       // Recommendation & Models
       expect(id.recommendation.tabToday, 'Hari Ini');
       expect(en.recommendation.tabToday, 'Today');
+      expect(id.recommendation.viewFullResults, 'Lihat Hasil Lengkap');
+      expect(en.recommendation.viewFullResults, 'View Full Results');
       expect(SkinTypeModel.getDisplay('oily'), 'Kulit Berminyak');
       expect(SkinTypeModel.getDisplay('oily', isEn: true), 'Oily Skin');
       expect(SkinConcernModel.getDisplay('acne'), 'Kulit Berjerawat');

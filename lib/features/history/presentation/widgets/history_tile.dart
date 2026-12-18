@@ -1,3 +1,4 @@
+import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/utils/product_asset_util.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -11,6 +12,9 @@ class HistoryTile extends StatelessWidget {
   final String label;
   final String title;
   final String? productCode;
+  final double? matchScore;
+  final int? spf;
+  final String? paGrade;
   final VoidCallback? onTap;
   final VoidCallback? onTapMore;
 
@@ -20,6 +24,9 @@ class HistoryTile extends StatelessWidget {
     required this.label,
     required this.title,
     this.productCode,
+    this.matchScore,
+    this.spf,
+    this.paGrade,
     this.onTap,
     this.onTapMore,
   });
@@ -129,14 +136,13 @@ class HistoryTile extends StatelessWidget {
                             onTap: onTapMore,
                             borderRadius: BorderRadius.circular(100),
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6.0,
-                                vertical: 0.0,
-                              ),
+                              padding: const EdgeInsets.all(4.0),
                               child: HugeIcon(
-                                icon: HugeIcons.strokeRoundedMoreHorizontal,
+                                icon: HugeIcons.strokeRoundedDelete02,
                                 size: 18,
-                                color: context.colors.outline,
+                                color: context.colors.outline.withValues(
+                                  alpha: 0.75,
+                                ),
                               ),
                             ),
                           ),
@@ -152,6 +158,51 @@ class HistoryTile extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+                    if (matchScore != null || (spf != null && spf! > 0)) ...[
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          if (matchScore != null) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.success.withValues(
+                                  alpha: 0.10,
+                                ),
+                                borderRadius: BorderRadius.circular(100),
+                              ),
+                              child: Text(
+                                context.l10n.history.matchPercent(
+                                  matchScore!.round(),
+                                ),
+                                style: context.text.labelSmall?.copyWith(
+                                  color: AppColors.success,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          if (spf != null && spf! > 0)
+                            Text(
+                              paGrade != null && paGrade!.isNotEmpty
+                                  ? 'SPF $spf · $paGrade'
+                                  : 'SPF $spf',
+                              style: context.text.labelSmall?.copyWith(
+                                color: context.colors.outline,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),

@@ -6,17 +6,19 @@ import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/routes/app_router.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bar.dart';
+import 'package:recommendation_app/core/widgets/app_radius.dart';
 import 'package:recommendation_app/core/widgets/app_search_bar.dart';
 import 'package:recommendation_app/core/widgets/app_scaffold.dart';
+import 'package:recommendation_app/core/widgets/app_snackbar.dart';
 import 'package:recommendation_app/core/widgets/app_spacing.dart';
 import 'package:recommendation_app/core/widgets/app_empty_state.dart';
 import 'package:recommendation_app/features/auth/provider/auth_provider.dart';
 import 'package:recommendation_app/features/history/models/history_item.dart';
 import 'package:recommendation_app/features/history/provider/history_provider.dart';
 import 'package:recommendation_app/features/history/presentation/widgets/delete_sheet.dart';
-import 'package:recommendation_app/features/history/presentation/widgets/history_stats.dart';
-import 'package:recommendation_app/features/history/presentation/widgets/history_tile.dart';
-import 'package:recommendation_app/features/history/presentation/widgets/title_date.dart';
+import 'package:recommendation_app/features/history/presentation/widgets/history_date_group_card.dart';
+import 'package:recommendation_app/features/history/presentation/widgets/history_filter_sheet.dart';
+import 'package:recommendation_app/features/rekomendasi/widgets/session_summary_sheet.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -74,6 +76,60 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
+  String _formatSessionSubtitle(HistoryItem item) {
+    final months = context.l10nRead.history.shortMonths;
+    final dt = item.createdAt;
+    final month = months[dt.month - 1];
+    return '${dt.day} $month ${dt.year} · ${item.formattedTime}';
+  }
+
+  void _openSessionSummary(HistoryItem item) {
+    SessionSummarySheet.show(
+      context: context,
+      sessionId: item.sessionId,
+      subtitle: _formatSessionSubtitle(item),
+      onViewFullResults: () {
+        if (!mounted) return;
+        context.push('${AppRouter.recommendationResultPath}/${item.sessionId}');
+      },
+      onDeleteTap: () => _tapToDelete(item),
+    );
+  }
+
+  Future<bool> _confirmSwipeDelete(HistoryItem item) async {
+    final historyStrings = context.l10nRead.history;
+    bool confirmed = false;
+    await DeleteSheet.show(
+      context: context,
+      title: historyStrings.deleteSheetTitle,
+      description:
+          historyStrings.deleteNamedConfirmDesc(item.cleanProductName),
+      confirmText: historyStrings.deleteConfirm,
+      isDanger: true,
+      icon: HugeIcons.strokeRoundedDelete02,
+      onConfirm: () {
+        confirmed = true;
+      },
+    );
+    return confirmed;
+  }
+
+  Future<void> _executeSwipeDelete(HistoryItem item) async {
+    final historyStrings = context.l10nRead.history;
+    final provider = context.read<HistoryProvider>();
+    final success = await provider.deleteSession(item.sessionId);
+    if (!mounted) return;
+    if (success) {
+      AppSnackBar.showInfo(context, historyStrings.deleteSuccess);
+    } else {
+      AppSnackBar.showError(context, historyStrings.deleteError);
+      final userId = context.read<AuthProvider>().currentUser?.idUser;
+      if (userId != null) {
+        provider.loadHistory(userId);
+      }
+    }
+  }
+
   void _tapToDelete(HistoryItem item) {
     final historyStrings = context.l10nRead.history;
     DeleteSheet.show(
@@ -89,12 +145,36 @@ class _HistoryScreenState extends State<HistoryScreen> {
           item.sessionId,
         );
         if (mounted && success) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(historyStrings.deleteSuccess)),
+          AppSnackBar.showInfo(context, historyStrings.deleteSuccess);
+        } else if (mounted) {
+          AppSnackBar.showError(context, historyStrings.deleteError);
+        }
+      },
+    );
+  }
+
+  void _openFilterSheet(HistoryProvider provider) {
+    HistoryFilterSheet.show(
+      context: context,
+      initialFilter: provider.filter,
+      allHistory: provider.rawHistoryItems,
+      searchQuery: provider.searchQuery,
+      onApply: (nextFilter) {
+        provider.setFilter(nextFilter);
+        if (_scrollController.hasClients && _scrollController.offset > 0) {
+          _scrollController.animateTo(
+            0,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
           );
         }
       },
     );
+  }
+
+  void _resetAllFilters(HistoryProvider provider) {
+    _searchController.clear();
+    provider.resetFilters();
   }
 
   List<Widget> _buildHistoryList(
@@ -104,16 +184,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final l10n = context.l10n;
     final historyStrings = l10n.history;
     final children = <Widget>[];
-    // Stats
-    children.add(
-      HistoryStats(
-        totalHistory: provider.totalHistory,
-        averageMatch: provider.averageMatch,
-      ),
-    );
-    children.add(AppSpacing.v24);
 
-    if (provider.isLoading && provider.historyItems.isEmpty) {
+    if (provider.isLoading && provider.rawHistoryItems.isEmpty) {
       children.add(
         const Center(
           child: Padding(
@@ -122,52 +194,103 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
         ),
       );
-    } else if (provider.historyItems.isEmpty) {
+    } else if (provider.rawHistoryItems.isEmpty) {
       children.add(
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 40),
           child: AppEmptyState(
             icon: HugeIcons.strokeRoundedClock01,
             title: historyStrings.emptyTitle,
-            description: provider.searchQuery.isNotEmpty
-                ? historyStrings.searchEmptyDescription
-                : historyStrings.emptyDescription,
+            description: historyStrings.emptyDescription,
+          ),
+        ),
+      );
+    } else if (provider.historyItems.isEmpty) {
+      children.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 40),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppEmptyState(
+                icon: HugeIcons.strokeRoundedSearch01,
+                title: historyStrings.notFoundTitle,
+                description: historyStrings.searchEmptyDescription,
+                height: 200,
+              ),
+              AppSpacing.v16,
+              Material(
+                color: context.colors.onSurface,
+                borderRadius: AppRadius.br24,
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => _resetAllFilters(provider),
+                  borderRadius: AppRadius.br24,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
+                    child: Text(
+                      historyStrings.resetAllFilters,
+                      style: context.text.labelLarge?.copyWith(
+                        color: context.colors.surface,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       );
     } else {
-      provider.getGroupedHistory(isEn: l10n.isEnglish).forEach((
-        monthYear,
-        items,
-      ) {
-        // Month group header
+      if (provider.hasAnyFilter) {
         children.add(
-          TitleDate(
-            title: monthYear,
-            padding: const EdgeInsets.only(top: 12, bottom: 12),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  historyStrings.showingHistoryCount(
+                    provider.historyItems.length,
+                  ),
+                  style: context.text.bodySmall?.copyWith(
+                    color: context.colors.outline,
+                    fontWeight: FontWeight.w500,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () => _resetAllFilters(provider),
+                  child: Text(
+                    historyStrings.resetFilter,
+                    style: context.text.labelMedium?.copyWith(
+                      color: context.colors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
+      }
 
-        // Group items
-        for (final item in items) {
-          children.add(
-            HistoryTile(
-              time: item.formattedTime,
-              label: item.brandName,
-              title: item.cleanProductName,
-              productCode: item.productCode,
-              onTap: () {
-                context.push(
-                  '${AppRouter.recommendationResultPath}/${item.sessionId}',
-                );
-              },
-              onTapMore: () => _tapToDelete(item),
-            ),
-          );
-          children.add(AppSpacing.v8);
-        }
-        children.add(AppSpacing.v8);
-      });
+      final groups = provider.getGroupedHistorySections(isEn: l10n.isEnglish);
+      for (final group in groups) {
+        children.add(
+          HistoryDateGroupCard(
+            group: group,
+            onItemTap: _openSessionSummary,
+            onConfirmDelete: _confirmSwipeDelete,
+            onDismissedDelete: _executeSwipeDelete,
+          ),
+        );
+        children.add(AppSpacing.v16);
+      }
 
       // Indikator loading saat memuat batch lazy loading berikutnya
       if (provider.isLoadingMore) {
@@ -216,14 +339,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
           children: [
             AppSearchBar(
               controller: _searchController,
+              showClearButton: historyProvider.searchQuery.isNotEmpty,
+              activeFilterCount: historyProvider.filter.activeFilterCount,
+              onClear: () {
+                _searchController.clear();
+                historyProvider.setSearchQuery('');
+              },
               onChanged: (val) {
                 historyProvider.setSearchQuery(val);
               },
-              onFilterTap: () {
-                debugPrint('Filter diketuk: ${_searchController.text}');
-              },
+              onFilterTap: () => _openFilterSheet(historyProvider),
             ),
-            AppSpacing.v12,
+            AppSpacing.v16,
             ..._buildHistoryList(context, historyProvider),
           ],
         ),

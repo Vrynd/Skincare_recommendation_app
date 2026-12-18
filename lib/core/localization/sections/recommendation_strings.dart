@@ -336,10 +336,18 @@ class RecommendationStrings {
       ? 'This recommendation context could not be found.'
       : 'Konteks rekomendasi ini tidak dapat ditemukan.';
   String get summaryTitle =>
-      isEn ? 'Recommendation Parameters' : 'Parameter Rekomendasi';
+      isEn ? 'Recommendation Summary' : 'Ringkasan Rekomendasi';
   String get summarySubtitle => isEn
       ? 'Your skin condition and environmental factors when seeking this recommendation'
       : 'Kondisi kulit dan faktor lingkungan Anda saat mencari rekomendasi ini';
+  String get summaryTopProductsHeader =>
+      isEn ? 'TOP RECOMMENDATIONS' : 'REKOMENDASI TERATAS';
+  String get summaryParametersHeader =>
+      isEn ? 'SESSION PARAMETERS' : 'PARAMETER SESI';
+  String get summaryEnvironmentHeader =>
+      isEn ? 'LOCATION & UV CONTEXT' : 'KONTEKS LOKASI & UV';
+  String get viewFullResults =>
+      isEn ? 'View Full Results' : 'Lihat Hasil Lengkap';
   String get avoidedIngredientsTitle =>
       isEn ? 'Avoided Ingredients' : 'Bahan yang Dihindari';
 
