@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:recommendation_app/features/auth/provider/auth_provider.dart';
 import 'package:recommendation_app/features/auth/presentation/screens/auth_screen.dart';
 import 'package:recommendation_app/features/auth/presentation/screens/splash_screen.dart';
+import 'package:recommendation_app/features/evaluation/screens/evaluation_result_screen.dart';
 import 'package:recommendation_app/features/home/screens/favorites_screen.dart';
 import 'package:recommendation_app/features/home/screens/product_catalog_screen.dart';
 import 'package:recommendation_app/features/home/screens/product_detail_screen.dart';
@@ -21,6 +22,7 @@ class AppRouter {
   static const String favoritesPath = '/favorites';
   static const String createRecommendationPath = '/create-recommendation';
   static const String recommendationResultPath = '/recommendation-result';
+  static const String evaluationResultPath = '/evaluation-result';
 
   // Rute Nama Logis (Named Routing)
   static const String splashName = 'splash';
@@ -33,6 +35,7 @@ class AppRouter {
   static const String favoritesName = 'favorites';
   static const String createRecommendationName = 'create-recommendation';
   static const String recommendationResultName = 'recommendation-result';
+  static const String evaluationResultName = 'evaluation-result';
 
   static GoRouter createRouter(AuthProvider authProvider) {
     return GoRouter(
@@ -104,6 +107,11 @@ class AppRouter {
             final sessionId = state.pathParameters['sessionId']!;
             return ResultRecommendationScreen(sessionId: sessionId);
           },
+        ),
+        GoRoute(
+          path: evaluationResultPath,
+          name: evaluationResultName,
+          builder: (context, state) => const EvaluationResultScreen(),
         ),
       ],
     );

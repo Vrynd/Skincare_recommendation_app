@@ -18,6 +18,7 @@ class CommonStrings {
   String get retry => isEn ? 'Try Again' : 'Coba Lagi';
 
   String get navHome => 'Home';
+  String get navEvaluate => isEn ? 'Evaluate' : 'Evaluasi';
   String get navHistory => isEn ? 'History' : 'Riwayat';
   String get navAccount => isEn ? 'Account' : 'Akun Saya';
 
@@ -40,6 +41,8 @@ class CommonStrings {
         return isEn ? 'Profile' : 'Profil';
       case '/create-recommendation':
         return isEn ? 'Create Recommendation' : 'Buat Rekomendasi';
+      case '/evaluation-result':
+        return isEn ? 'Evaluation Result' : 'Hasil Evaluasi';
       case '/products':
         return isEn ? 'All Sunscreen Products' : 'Semua Produk Sunscreen';
       case '/favorites':

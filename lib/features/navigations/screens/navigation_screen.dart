@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:recommendation_app/features/account/screens/account_screen.dart';
+import 'package:recommendation_app/features/evaluation/screens/evaluation_screen.dart';
 import 'package:recommendation_app/features/history/presentation/screens/history_screen.dart';
 import 'package:recommendation_app/features/home/screens/home_screen.dart';
 import 'package:recommendation_app/features/navigations/provider/navigation_provider.dart';
@@ -16,6 +17,7 @@ class NavigationScreen extends StatelessWidget {
 
     final List<Widget> screens = [
       const HomeScreen(),
+      const EvaluationScreen(),
       const HistoryScreen(),
       const AccountScreen(),
     ];
@@ -28,10 +30,18 @@ class NavigationScreen extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 38,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 12,
-              children: const [FloatingDock(), AddDock()],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 10,
+                    children: const [FloatingDock(), AddDock()],
+                  ),
+                ),
+              ),
             ),
           ),
         ],

@@ -4,6 +4,7 @@ import 'package:recommendation_app/core/localization/locale_provider.dart';
 import 'package:recommendation_app/core/localization/sections/account_strings.dart';
 import 'package:recommendation_app/core/localization/sections/auth_strings.dart';
 import 'package:recommendation_app/core/localization/sections/common_strings.dart';
+import 'package:recommendation_app/core/localization/sections/evaluation_strings.dart';
 import 'package:recommendation_app/core/localization/sections/history_strings.dart';
 import 'package:recommendation_app/core/localization/sections/home_strings.dart';
 import 'package:recommendation_app/core/localization/sections/recommendation_strings.dart';
@@ -17,6 +18,7 @@ class AppStrings {
   final HomeStrings home;
   final HistoryStrings history;
   final RecommendationStrings recommendation;
+  final EvaluationStrings evaluation;
 
   factory AppStrings({required bool isEnglish}) {
     if (isEnglish) {
@@ -32,7 +34,8 @@ class AppStrings {
         auth = const AuthStrings(isEn: true),
         home = const HomeStrings(isEn: true),
         history = const HistoryStrings(isEn: true),
-        recommendation = const RecommendationStrings(isEn: true);
+        recommendation = const RecommendationStrings(isEn: true),
+        evaluation = const EvaluationStrings(isEn: true);
 
   const AppStrings._id()
       : isEnglish = false,
@@ -41,7 +44,8 @@ class AppStrings {
         auth = const AuthStrings(isEn: false),
         home = const HomeStrings(isEn: false),
         history = const HistoryStrings(isEn: false),
-        recommendation = const RecommendationStrings(isEn: false);
+        recommendation = const RecommendationStrings(isEn: false),
+        evaluation = const EvaluationStrings(isEn: false);
 }
 
 extension AppLocalizationContext on BuildContext {

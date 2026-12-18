@@ -39,7 +39,7 @@ class FloatingDock extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 4,
+        spacing: 3,
         children: [
           _buildDockItem(
             context,
@@ -53,17 +53,25 @@ class FloatingDock extends StatelessWidget {
             context,
             index: 1,
             currentIndex: currentIndex,
-            icon: HugeIcons.strokeRoundedTransactionHistory,
-            label: l10n.navHistory,
+            icon: HugeIcons.strokeRoundedSecurityCheck,
+            label: l10n.navEvaluate,
             onTap: () => navProvider.changeIndex(1),
           ),
           _buildDockItem(
             context,
             index: 2,
             currentIndex: currentIndex,
+            icon: HugeIcons.strokeRoundedTransactionHistory,
+            label: l10n.navHistory,
+            onTap: () => navProvider.changeIndex(2),
+          ),
+          _buildDockItem(
+            context,
+            index: 3,
+            currentIndex: currentIndex,
             icon: HugeIcons.strokeRoundedAccountSetting02,
             label: l10n.navAccount,
-            onTap: () => navProvider.changeIndex(2),
+            onTap: () => navProvider.changeIndex(3),
           ),
         ],
       ),
