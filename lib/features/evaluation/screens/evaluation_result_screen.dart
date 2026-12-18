@@ -8,7 +8,6 @@ import 'package:recommendation_app/core/themes/app_colors.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/utils/product_asset_util.dart';
 import 'package:recommendation_app/core/widgets/app_bar.dart';
-import 'package:recommendation_app/core/widgets/app_button.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
 import 'package:recommendation_app/core/widgets/app_divider.dart';
 import 'package:recommendation_app/core/widgets/app_empty_state.dart';
@@ -16,14 +15,15 @@ import 'package:recommendation_app/core/widgets/app_navigation.dart';
 import 'package:recommendation_app/core/widgets/app_radius.dart';
 import 'package:recommendation_app/core/widgets/app_scaffold.dart';
 import 'package:recommendation_app/core/widgets/app_spacing.dart';
-import 'package:recommendation_app/core/widgets/app_tile.dart';
 import 'package:recommendation_app/features/evaluation/models/evaluation_models.dart';
 import 'package:recommendation_app/features/evaluation/provider/evaluation_provider.dart';
-import 'package:recommendation_app/features/rekomendasi/models/skin_concern_model.dart';
 
 /// Halaman hasil Evaluasi Kecocokan Produk Sunscreen pengguna.
-/// Menampilkan kategori kecocokan, rincian 6 kriteria, catatan pemakaian,
-/// alternatif yang lebih sesuai, dan disclaimer non-medis.
+/// Urutan:
+/// 1. Info Produk (collapse by default, tanpa thumbnail)
+/// 2. Skor Kecocokan (gaya fintech: angka besar, badge kategori, bar segmen & jumlah kriteria sesuai)
+/// 3. Perbandingan Kriteria
+/// 4. Alternatif Produk (bila skor < 80% dan ada kandidat lebih cocok)
 class EvaluationResultScreen extends StatefulWidget {
   const EvaluationResultScreen({super.key});
 
@@ -114,30 +114,31 @@ class _EvaluationResultScreenState extends State<EvaluationResultScreen> {
               )
             : ListView(
                 controller: _scrollController,
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
                 children: [
-                  _VerdictHeroCard(
+                  // ── 1. Info Produk (Collapse by default, tanpa thumbnail) ──
+                  _CollapsibleProductInfoCard(
+                    product: result.product,
+                    onDetailTap: () => context.push(
+                      '${AppRouter.productDetailPath}/${result.product.productId}',
+                      extra: result.product.toProductDetailMap(),
+                    ),
+                  ),
+                  AppSpacing.v12,
+
+                  // ── 2. Skor Kecocokan (Gaya Fintech) ──
+                  _FintechScoreCard(
                     result: result,
                     verdictColor: _verdictColor(result.verdict),
                   ),
                   AppSpacing.v20,
 
-                  _SectionLabel(evalStrings.evaluatedContextHeader),
-                  AppSpacing.v8,
-                  _ContextSummaryCard(result: result),
-                  AppSpacing.v20,
-
+                  // ── 3. Perbandingan Kriteria ──
                   _SectionLabel(evalStrings.criteriaBreakdownHeader),
                   AppSpacing.v8,
                   _CriteriaBreakdownCard(result: result),
-                  AppSpacing.v20,
 
-                  _SectionLabel(evalStrings.guidanceHeader),
-                  AppSpacing.v8,
-                  _GuidanceNotesCard(
-                    tips: evalStrings.buildGuidanceTips(result),
-                  ),
-
+                  // ── 4. Alternatif Produk ──
                   if (result.alternatives.isNotEmpty) ...[
                     AppSpacing.v20,
                     _SectionLabel(evalStrings.alternativesHeader),
@@ -165,38 +166,6 @@ class _EvaluationResultScreenState extends State<EvaluationResultScreen> {
                       ),
                     ),
                   ],
-
-                  AppSpacing.v16,
-                  _DisclaimerCard(
-                    title: evalStrings.disclaimerTitle,
-                    body: evalStrings.disclaimerBody,
-                  ),
-                  AppSpacing.v24,
-
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppButton.outline(
-                          title: evalStrings.viewProductDetailBtn,
-                          height: 50,
-                          borderRadius: AppRadius.br24,
-                          onTap: () => context.push(
-                            '${AppRouter.productDetailPath}/${result.product.productId}',
-                            extra: result.product.toProductDetailMap(),
-                          ),
-                        ),
-                      ),
-                      AppSpacing.h12,
-                      Expanded(
-                        child: AppButton.primary(
-                          title: evalStrings.reEvaluateBtn,
-                          height: 50,
-                          borderRadius: AppRadius.br24,
-                          onTap: _handleBack,
-                        ),
-                      ),
-                    ],
-                  ),
                 ],
               ),
       ),
@@ -221,155 +190,179 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-class _VerdictHeroCard extends StatelessWidget {
-  final EvaluationResult result;
-  final Color verdictColor;
+/// Kartu Info Produk terpisah yang collapse secara default.
+/// Saat collapse hanya menampilkan brand + nama produk (tanpa thumbnail).
+/// Saat expand menampilkan SPF, PA Grade, Tekstur, dan Finish.
+class _CollapsibleProductInfoCard extends StatefulWidget {
+  final EvaluationProduct product;
+  final VoidCallback onDetailTap;
 
-  const _VerdictHeroCard({
-    required this.result,
-    required this.verdictColor,
+  const _CollapsibleProductInfoCard({
+    required this.product,
+    required this.onDetailTap,
   });
 
   @override
+  State<_CollapsibleProductInfoCard> createState() =>
+      _CollapsibleProductInfoCardState();
+}
+
+class _CollapsibleProductInfoCardState
+    extends State<_CollapsibleProductInfoCard> {
+  bool _isExpanded = false;
+
+  @override
   Widget build(BuildContext context) {
-    final evalStrings = context.l10n.evaluation;
-    final p = result.product;
-    final verdictLabel = evalStrings.verdictLabel(result.verdict);
-    final summaryLine = evalStrings.verdictHeadlineSummary(result);
+    final l10n = context.l10n;
+    final homeStrings = l10n.home;
+    final evalStrings = l10n.evaluation;
+    final p = widget.product;
 
     return AppContainer.bordered(
       borderRadius: AppRadius.br24,
-      borderColor: verdictColor.withValues(alpha: 0.3),
       padding: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 58,
-                  height: 74,
-                  decoration: BoxDecoration(
-                    color: context.colors.surfaceContainerHighest
-                        .withValues(alpha: 0.4),
-                    borderRadius: AppRadius.br12,
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: ProductAssetHelper.buildImage(
-                    productCode: p.productCode,
-                    productName: p.productName,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Center(
-                      child: HugeIcon(
-                        icon: HugeIcons.strokeRoundedSecurityCheck,
-                        color: verdictColor,
-                        size: 24,
-                      ),
-                    ),
-                  ),
-                ),
-                AppSpacing.h16,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        p.brandName.toUpperCase(),
-                        style: context.text.labelSmall?.copyWith(
-                          color: context.colors.primary,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.9,
-                        ),
-                      ),
-                      AppSpacing.v4,
-                      Text(
-                        p.cleanName,
-                        style: context.text.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: context.colors.onSurface,
-                          height: 1.25,
-                        ),
-                      ),
-                      AppSpacing.v8,
-                      Text(
-                        '${p.spfLabel} · ${p.paGrade}'
-                        '${p.texture.isNotEmpty ? ' · ${p.texture}' : ''}'
-                        '${p.finish.isNotEmpty ? ' · ${p.finish}' : ''}',
-                        style: context.text.labelSmall?.copyWith(
-                          color: context.colors.outline,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const AppDivider.dashed(indent: 0, endIndent: 0),
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => setState(() => _isExpanded = !_isExpanded),
+              splashColor: Colors.transparent,
+              highlightColor: Colors.transparent,
+              hoverColor: Colors.transparent,
+              focusColor: Colors.transparent,
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                child: Row(
                   children: [
-                    Text(
-                      evalStrings.matchScoreLabel,
-                      style: context.text.labelSmall?.copyWith(
-                        color: context.colors.outline,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            p.brandName.toUpperCase(),
+                            style: context.text.labelSmall?.copyWith(
+                              color: context.colors.primary,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            p.cleanName,
+                            style: context.text.titleSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: context.colors.onSurface,
+                              height: 1.25,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${result.matchScore}%',
-                      style: context.text.displayMedium?.copyWith(
-                        color: verdictColor,
-                        fontWeight: FontWeight.bold,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                    AppSpacing.h12,
+                    AnimatedRotation(
+                      turns: _isExpanded ? 0.5 : 0.0,
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeInOut,
+                      child: Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: context.colors.onSurfaceVariant,
+                        size: 22,
                       ),
                     ),
                   ],
                 ),
-                AppSpacing.h20,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            child: !_isExpanded
+                ? const SizedBox.shrink()
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: verdictColor.withValues(alpha: 0.12),
-                          borderRadius: AppRadius.br24,
-                        ),
-                        child: Text(
-                          verdictLabel,
-                          style: context.text.labelMedium?.copyWith(
-                            color: verdictColor,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      AppSpacing.v8,
-                      Text(
-                        summaryLine,
-                        style: context.text.bodySmall?.copyWith(
-                          color: context.colors.onSurfaceVariant,
-                          height: 1.45,
+                      const AppDivider.dashed(indent: 0, endIndent: 0),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _SpecItem(
+                                    label: homeStrings.specSpfLevel,
+                                    value: p.spfLabel,
+                                  ),
+                                ),
+                                AppSpacing.h12,
+                                Expanded(
+                                  child: _SpecItem(
+                                    label: homeStrings.specPaGrade,
+                                    value: p.paGrade,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            AppSpacing.v12,
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _SpecItem(
+                                    label: homeStrings.specTexture,
+                                    value: p.texture.isNotEmpty
+                                        ? p.texture
+                                        : '-',
+                                  ),
+                                ),
+                                AppSpacing.h12,
+                                Expanded(
+                                  child: _SpecItem(
+                                    label: homeStrings.specFinish,
+                                    value:
+                                        p.finish.isNotEmpty ? p.finish : '-',
+                                  ),
+                                ),
+                              ],
+                            ),
+                            AppSpacing.v12,
+                            const AppDivider.dashed(indent: 0, endIndent: 0),
+                            AppSpacing.v12,
+                            InkWell(
+                              onTap: widget.onDetailTap,
+                              splashColor: Colors.transparent,
+                              highlightColor: Colors.transparent,
+                              hoverColor: Colors.transparent,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    evalStrings.viewProductDetailBtn,
+                                    style: context.text.labelMedium?.copyWith(
+                                      color: context.colors.primary,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  HugeIcon(
+                                    icon: HugeIcons.strokeRoundedArrowRight01,
+                                    size: 16,
+                                    color: context.colors.primary,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
           ),
         ],
       ),
@@ -377,64 +370,193 @@ class _VerdictHeroCard extends StatelessWidget {
   }
 }
 
-class _ContextSummaryCard extends StatelessWidget {
-  final EvaluationResult result;
-  const _ContextSummaryCard({required this.result});
+class _SpecItem extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _SpecItem({
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final recStrings = l10n.recommendation;
-    final input = result.input;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: context.colors.surfaceContainerHighest.withValues(alpha: 0.35),
+        borderRadius: AppRadius.br12,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: context.text.labelSmall?.copyWith(
+              color: context.colors.outline,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: context.text.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: context.colors.onSurface,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-    final activeConcerns =
-        input.skinConcerns.where((c) => c.skinConcernId != 'none').toList();
-    final concernText = activeConcerns.isEmpty
-        ? recStrings.noneConcernName
-        : activeConcerns
-            .map((c) => SkinConcernModel.getDisplay(
-                  c.skinConcernName,
-                  isEn: l10n.isEnglish,
-                ))
-            .join(', ');
+/// Kartu Skor Kecocokan bergaya fintech:
+/// header label + status pill, angka skor besar tabular, dan bar segmen 6 kriteria.
+class _FintechScoreCard extends StatelessWidget {
+  final EvaluationResult result;
+  final Color verdictColor;
+
+  const _FintechScoreCard({
+    required this.result,
+    required this.verdictColor,
+  });
+
+  Color _segmentColor(EvaluationCriterionResult item) {
+    if (item.isFullyMet) return AppColors.success;
+    if (item.isPartiallyMet) return AppColors.accentOrange;
+    return AppColors.accentRed;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final evalStrings = context.l10n.evaluation;
+    final verdictLabel = evalStrings.verdictLabel(result.verdict);
+    final matchedCount = result.criteria.where((c) => c.isFullyMet).length;
+    final totalCount = result.criteria.length;
 
     return AppContainer.bordered(
       borderRadius: AppRadius.br24,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.all(20),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppTile.modern(
-            icon: HugeIcons.strokeRoundedSun02,
-            iconColor: AppColors.accentAmber,
-            title: recStrings.uvIndexLabel,
-            value:
-                '${input.locationName} · UV ${input.uvIndex.toStringAsFixed(1)}',
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            showDivider: true,
+          // Baris 1: Label metrik di kiri + Pill status berindikator titik di kanan
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                evalStrings.matchScoreLabel,
+                style: context.text.labelLarge?.copyWith(
+                  color: context.colors.outline,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: verdictColor.withValues(alpha: 0.12),
+                  borderRadius: AppRadius.br24,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: verdictColor,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      verdictLabel,
+                      style: context.text.labelSmall?.copyWith(
+                        color: verdictColor,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          AppTile.modern(
-            icon: HugeIcons.strokeRoundedDroplet,
-            iconColor: AppColors.accentPurple,
-            title: recStrings.skinTypeLabel,
-            value: input.skinType.localizedName(isEn: l10n.isEnglish),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            showDivider: true,
+          AppSpacing.v12,
+
+          // Baris 2: Angka skor besar bergaya saldo/KPI fintech
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                '${result.matchScore}',
+                style: context.text.displayLarge?.copyWith(
+                  fontSize: 44,
+                  height: 1.0,
+                  letterSpacing: -1.5,
+                  fontWeight: FontWeight.w700,
+                  color: context.colors.onSurface,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              const SizedBox(width: 3),
+              Text(
+                '%',
+                style: context.text.titleLarge?.copyWith(
+                  color: context.colors.outline,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ),
-          AppTile.modern(
-            icon: HugeIcons.strokeRoundedAlert01,
-            iconColor: AppColors.accentOrange,
-            title: recStrings.skinConcernsLabel,
-            value: concernText,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            showDivider: true,
+          AppSpacing.v16,
+
+          // Baris 3: Segmented indicator bar 6 kriteria
+          Row(
+            children: [
+              for (int i = 0; i < result.criteria.length; i++) ...[
+                Expanded(
+                  child: Container(
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: _segmentColor(result.criteria[i]),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
+                if (i < result.criteria.length - 1) const SizedBox(width: 4),
+              ],
+            ],
           ),
-          AppTile.modern(
-            icon: HugeIcons.strokeRoundedActivity01,
-            iconColor: AppColors.accentBlue,
-            title: recStrings.activityLabelTitle,
-            value: recStrings.activityFromCode(input.activityCode),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            showDivider: false,
+          AppSpacing.v12,
+
+          // Baris 4: Jumlah kriteria sesuai & rasio skor
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                evalStrings.criteriaMatchedCount(matchedCount, totalCount),
+                style: context.text.labelMedium?.copyWith(
+                  color: context.colors.onSurface,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              Text(
+                '${result.matchScore} / 100',
+                style: context.text.labelSmall?.copyWith(
+                  color: context.colors.outline,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -483,15 +605,14 @@ class _CriteriaBreakdownCard extends StatelessWidget {
             _CriterionRow(
               icon: _iconFor(criteria[i].code),
               title: evalStrings.criterionTitle(criteria[i].code),
-              weightText: '${criteria[i].weightPercent}%',
               statusText: evalStrings.criterionStatusLabel(criteria[i]),
               earnedText: _formatEarned(criteria[i].earnedPoints),
               statusColor: _statusColor(criteria[i]),
-              degree: criteria[i].degree,
               comparisonLine:
                   evalStrings.criterionComparisonLine(criteria[i], result),
-              explanationLine:
-                  evalStrings.criterionExplanation(criteria[i], result),
+              explanationLine: criteria[i].isFullyMet
+                  ? null
+                  : evalStrings.criterionExplanation(criteria[i], result),
             ),
             if (i < criteria.length - 1)
               const AppDivider.dashed(indent: 0, endIndent: 0),
@@ -505,145 +626,113 @@ class _CriteriaBreakdownCard extends StatelessWidget {
 class _CriterionRow extends StatelessWidget {
   final dynamic icon;
   final String title;
-  final String weightText;
   final String statusText;
   final String earnedText;
   final Color statusColor;
-  final double degree;
   final String comparisonLine;
-  final String explanationLine;
+  final String? explanationLine;
 
   const _CriterionRow({
     required this.icon,
     required this.title,
-    required this.weightText,
     required this.statusText,
     required this.earnedText,
     required this.statusColor,
-    required this.degree,
     required this.comparisonLine,
-    required this.explanationLine,
+    this.explanationLine,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              HugeIcon(icon: icon, color: statusColor, size: 18),
-              AppSpacing.h8,
-              Expanded(
-                child: Text(
-                  '$title ($weightText)',
-                  style: context.text.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: context.colors.onSurface,
-                  ),
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.12),
-                  borderRadius: AppRadius.br16,
-                ),
-                child: Text(
-                  statusText,
-                  style: context.text.labelSmall?.copyWith(
-                    color: statusColor,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              AppSpacing.h8,
-              Text(
-                earnedText,
-                style: context.text.labelLarge?.copyWith(
-                  color: statusColor,
-                  fontWeight: FontWeight.bold,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: HugeIcon(icon: icon, color: statusColor, size: 18),
           ),
-          AppSpacing.v8,
-          ClipRRect(
-            borderRadius: AppRadius.br8,
-            child: LinearProgressIndicator(
-              value: degree.clamp(0.0, 1.0),
-              minHeight: 6,
-              backgroundColor: context.colors.outline.withValues(alpha: 0.1),
-              valueColor: AlwaysStoppedAnimation<Color>(statusColor),
-            ),
-          ),
-          AppSpacing.v8,
-          Text(
-            comparisonLine,
-            style: context.text.labelSmall?.copyWith(
-              color: context.colors.onSurface,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            explanationLine,
-            style: context.text.bodySmall?.copyWith(
-              color: context.colors.outline,
-              height: 1.4,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GuidanceNotesCard extends StatelessWidget {
-  final List<String> tips;
-  const _GuidanceNotesCard({required this.tips});
-
-  @override
-  Widget build(BuildContext context) {
-    return AppContainer.bordered(
-      borderRadius: AppRadius.br24,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (int i = 0; i < tips.length; i++) ...[
-            Row(
+          AppSpacing.h12,
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: context.colors.primary,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: context.text.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: context.colors.onSurface,
+                          height: 1.3,
+                        ),
+                      ),
                     ),
+                    AppSpacing.h12,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          earnedText,
+                          style: context.text.titleSmall?.copyWith(
+                            color: context.colors.onSurface,
+                            fontWeight: FontWeight.w700,
+                            height: 1.3,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: statusColor,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              statusText,
+                              style: context.text.labelSmall?.copyWith(
+                                color: statusColor,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  comparisonLine,
+                  style: context.text.bodySmall?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                    height: 1.35,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-                AppSpacing.h12,
-                Expanded(
-                  child: Text(
-                    tips[i],
+                if (explanationLine != null) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    explanationLine!,
                     style: context.text.bodySmall?.copyWith(
-                      color: context.colors.onSurfaceVariant,
-                      height: 1.45,
+                      color: context.colors.outline,
+                      height: 1.4,
                     ),
                   ),
-                ),
+                ],
               ],
             ),
-            if (i < tips.length - 1) AppSpacing.v12,
-          ],
+          ),
         ],
       ),
     );
@@ -674,6 +763,9 @@ class _AlternativeProductCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
+          splashColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+          hoverColor: Colors.transparent,
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -760,62 +852,6 @@ class _AlternativeProductCard extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _DisclaimerCard extends StatelessWidget {
-  final String title;
-  final String body;
-
-  const _DisclaimerCard({
-    required this.title,
-    required this.body,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AppContainer.bordered(
-      borderRadius: AppRadius.br16,
-      color: context.colors.surfaceContainerHighest.withValues(alpha: 0.35),
-      borderColor: context.colors.outline.withValues(alpha: 0.15),
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 1),
-            child: HugeIcon(
-              icon: HugeIcons.strokeRoundedInformationCircle,
-              color: context.colors.outline,
-              size: 18,
-            ),
-          ),
-          AppSpacing.h12,
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: context.text.labelMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: context.colors.onSurface,
-                  ),
-                ),
-                AppSpacing.v4,
-                Text(
-                  body,
-                  style: context.text.bodySmall?.copyWith(
-                    color: context.colors.outline,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

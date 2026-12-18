@@ -66,9 +66,8 @@ class EvaluationStrings {
   String get qActivity => isEn
       ? 'What is your main activity when using it?'
       : 'Aktivitas apa yang akan Anda lakukan saat memakainya?';
-  String get qUsageTime => isEn
-      ? 'When do you plan to wear it tomorrow?'
-      : 'Kapan Anda berencana memakainya besok?';
+  String get daytimeForecastTag =>
+      isEn ? 'Daytime Peak Forecast' : 'Prakiraan Puncak Siang';
 
   // Validation & CTA
   String get ctaEvaluate =>
@@ -79,9 +78,6 @@ class EvaluationStrings {
   String get incompleteForm => isEn
       ? 'Please complete your skin profile, activity, and preferences.'
       : 'Silakan lengkapi profil kulit, aktivitas, dan preferensi Anda.';
-  String get selectUsageTimeFirst => isEn
-      ? 'Please select planned usage time for tomorrow\'s UV forecast.'
-      : 'Silakan pilih waktu penggunaan untuk prakiraan UV esok hari.';
   String get evaluationFailed => isEn
       ? 'Unable to complete product evaluation. Please try again.'
       : 'Gagal memproses evaluasi produk. Silakan coba lagi.';
@@ -96,6 +92,7 @@ class EvaluationStrings {
       : 'Pilih produk sunscreen dan lengkapi profil Anda di menu Evaluasi terlebih dahulu.';
   String get matchScoreLabel =>
       isEn ? 'Compatibility Score' : 'Skor Kecocokan';
+  String get summaryHeader => isEn ? 'SUMMARY' : 'RINGKASAN';
   String get evaluatedContextHeader =>
       isEn ? 'EVALUATION CONTEXT' : 'KONTEKS EVALUASI';
   String get criteriaBreakdownHeader =>
@@ -111,6 +108,33 @@ class EvaluationStrings {
       isEn ? 'Evaluate Another Product' : 'Evaluasi Produk Lain';
   String get viewProductDetailBtn =>
       isEn ? 'View Product Details' : 'Lihat Detail Produk';
+
+  // Live compact summary card on EvaluationScreen
+  String criteriaMatchedCount(int matched, int total) =>
+      isEn ? '$matched/$total criteria matched' : '$matched/$total kriteria sesuai';
+
+  String liveFocusNote(EvaluationResult result) {
+    final gaps = result.unmetOrPartialCriteria;
+    if (gaps.isEmpty) {
+      return isEn
+          ? 'All key criteria align well with your profile and UV exposure.'
+          : 'Seluruh kriteria utama selaras dengan profil dan paparan UV Anda.';
+    }
+    final labels = gaps.take(2).map((c) => criterionTitle(c.code)).join(', ');
+    final suffix = gaps.length > 2 ? (isEn ? ', etc.' : ', dll.') : '';
+    return isEn
+        ? 'Needs attention: $labels$suffix'
+        : 'Perlu perhatian: $labels$suffix';
+  }
+
+  String get viewDetailsLink =>
+      isEn ? 'View Details' : 'Lihat Rincian';
+  String get shortDisclaimer => isEn
+      ? 'Product selection aid · Not a medical diagnosis'
+      : 'Alat bantu pemilihan produk · Bukan diagnosis medis';
+  String get liveProfileMissingNote => isEn
+      ? 'Set up your Skin Profile first to see automatic compatibility results.'
+      : 'Lengkapi Profil Kulit terlebih dahulu untuk melihat hasil kecocokan otomatis.';
 
   String verdictLabel(EvaluationVerdict verdict) {
     switch (verdict) {

@@ -6,6 +6,7 @@ import 'package:recommendation_app/features/home/models/uv_risk_level.dart';
 import 'package:recommendation_app/features/home/provider/home_location_provider.dart';
 import 'package:recommendation_app/features/rekomendasi/models/skin_concern_model.dart';
 import 'package:recommendation_app/features/rekomendasi/models/skin_type_model.dart';
+import 'package:recommendation_app/features/skin_profile/models/skin_profile_model.dart';
 
 /// Provider yang mengelola alur tunggal Evaluasi Kecocokan Produk Sunscreen.
 class EvaluationProvider extends ChangeNotifier {
@@ -23,7 +24,6 @@ class EvaluationProvider extends ChangeNotifier {
   String? _selectedActivity;
   String? _selectedTexture;
   String? _selectedFinish;
-  String? _selectedUsageTime;
 
   // Lokasi & UV (GPS atau kota pilihan khusus)
   bool _isCustomLocation = false;
@@ -32,8 +32,16 @@ class EvaluationProvider extends ChangeNotifier {
   double? _customLongitude;
   double? _customUvIndex;
   String? _customUvRiskLevel;
+  bool _customIsForecast = false;
   bool _isLoadingCustomLocation = false;
   bool _isCustomUvError = false;
+
+  // Cache prakiraan puncak UV siang hari untuk lokasi GPS saat malam/dini hari
+  double? _gpsForecastUvIndex;
+  String? _gpsForecastRiskLevel;
+  double? _gpsForecastLat;
+  double? _gpsForecastLon;
+  bool _isLoadingGpsForecast = false;
 
   // Hasil evaluasi
   EvaluationResult? _latestResult;
@@ -50,7 +58,6 @@ class EvaluationProvider extends ChangeNotifier {
   String? get selectedActivity => _selectedActivity;
   String? get selectedTexture => _selectedTexture;
   String? get selectedFinish => _selectedFinish;
-  String? get selectedUsageTime => _selectedUsageTime;
 
   bool get isCustomLocation => _isCustomLocation;
   String? get customLocationName => _customLocationName;
@@ -58,8 +65,10 @@ class EvaluationProvider extends ChangeNotifier {
   double? get customLongitude => _customLongitude;
   double? get customUvIndex => _customUvIndex;
   String? get customUvRiskLevel => _customUvRiskLevel;
+  bool get customIsForecast => _customIsForecast;
   bool get isLoadingCustomLocation => _isLoadingCustomLocation;
   bool get isCustomUvError => _isCustomUvError;
+  bool get isLoadingGpsForecast => _isLoadingGpsForecast;
 
   EvaluationResult? get latestResult => _latestResult;
   bool get isEvaluating => _isEvaluating;
@@ -120,9 +129,114 @@ class EvaluationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setSelectedUsageTime(String? value) {
-    _selectedUsageTime = value;
+  /// Menyiapkan prakiraan puncak UV siang hari untuk koordinat GPS saat malam/dini hari.
+  Future<void> syncGpsDaytimePeakUv(HomeLocationProvider locationProvider) async {
+    if (!isNight || _isCustomLocation) return;
+    final pos = locationProvider.currentPosition;
+    if (pos == null) return;
+
+    final sameCoords = _gpsForecastLat == pos.latitude &&
+        _gpsForecastLon == pos.longitude &&
+        _gpsForecastUvIndex != null;
+    if (sameCoords || _isLoadingGpsForecast) return;
+
+    _isLoadingGpsForecast = true;
     notifyListeners();
+
+    try {
+      final result = await _service.fetchUvForEvaluation(
+        latitude: pos.latitude,
+        longitude: pos.longitude,
+      );
+      if (result != null) {
+        _gpsForecastUvIndex = result.uvIndex;
+        _gpsForecastRiskLevel = result.riskLevel;
+        _gpsForecastLat = pos.latitude;
+        _gpsForecastLon = pos.longitude;
+      }
+    } finally {
+      _isLoadingGpsForecast = false;
+      notifyListeners();
+    }
+  }
+
+  /// Mengembalikan UV efektif yang dipakai baik di kartu pratinjau maupun saat evaluasi.
+  ({
+    double? uvIndex,
+    UVRiskLevel? riskLevel,
+    bool isForecast,
+    bool isLoading,
+    bool isError,
+  }) resolveDisplayUv(HomeLocationProvider locationProvider) {
+    if (_isCustomLocation) {
+      final uv = _customUvIndex;
+      return (
+        uvIndex: uv,
+        riskLevel: (uv != null && !_isCustomUvError)
+            ? UVRiskLevel.fromIndex(uv)
+            : null,
+        isForecast: _customIsForecast,
+        isLoading: _isLoadingCustomLocation,
+        isError: _isCustomUvError,
+      );
+    }
+
+    if (locationProvider.isUvError) {
+      return (
+        uvIndex: null,
+        riskLevel: null,
+        isForecast: false,
+        isLoading: false,
+        isError: true,
+      );
+    }
+
+    if (!isNight) {
+      final uv = locationProvider.uvIndex;
+      return (
+        uvIndex: uv,
+        riskLevel: UVRiskLevel.fromIndex(uv),
+        isForecast: false,
+        isLoading: locationProvider.isUvLoading,
+        isError: false,
+      );
+    }
+
+    // Malam / dini hari: prioritaskan prakiraan puncak siang dari API
+    if (_gpsForecastUvIndex != null) {
+      final uv = _gpsForecastUvIndex!;
+      return (
+        uvIndex: uv,
+        riskLevel: UVRiskLevel.fromIndex(uv),
+        isForecast: true,
+        isLoading: _isLoadingGpsForecast,
+        isError: false,
+      );
+    }
+
+    // Fallback cepat saat dini hari (00:00–05:59) dari hourlyForecast hari ini
+    if (DateTime.now().hour < 6 && locationProvider.hourlyForecast.isNotEmpty) {
+      var peak = 0.0;
+      for (final f in locationProvider.hourlyForecast) {
+        if (f.uvIndex > peak) peak = f.uvIndex;
+      }
+      return (
+        uvIndex: peak,
+        riskLevel: UVRiskLevel.fromIndex(peak),
+        isForecast: true,
+        isLoading: _isLoadingGpsForecast,
+        isError: false,
+      );
+    }
+
+    final uv = locationProvider.uvIndex;
+    return (
+      uvIndex: uv,
+      riskLevel: UVRiskLevel.fromIndex(uv),
+      isForecast: false,
+      isLoading: _isLoadingGpsForecast,
+      isError: false,
+    );
   }
 
   Future<void> setCustomLocation({
@@ -142,22 +256,23 @@ class EvaluationProvider extends ChangeNotifier {
       final result = await _service.fetchUvForEvaluation(
         latitude: latitude,
         longitude: longitude,
-        usageTimeCode: mappedUsageTime,
-        isNight: isNight,
       );
 
       if (result != null) {
         _customUvIndex = result.uvIndex;
         _customUvRiskLevel = result.riskLevel;
+        _customIsForecast = result.isForecast;
         _isCustomUvError = false;
       } else {
         _customUvIndex = null;
         _customUvRiskLevel = null;
+        _customIsForecast = false;
         _isCustomUvError = true;
       }
     } catch (_) {
       _customUvIndex = null;
       _customUvRiskLevel = null;
+      _customIsForecast = false;
       _isCustomUvError = true;
     } finally {
       _isLoadingCustomLocation = false;
@@ -173,6 +288,7 @@ class EvaluationProvider extends ChangeNotifier {
     _customLongitude = null;
     _customUvIndex = null;
     _customUvRiskLevel = null;
+    _customIsForecast = false;
     _isLoadingCustomLocation = false;
     notifyListeners();
   }
@@ -184,12 +300,11 @@ class EvaluationProvider extends ChangeNotifier {
     _selectedActivity = null;
     _selectedTexture = null;
     _selectedFinish = null;
-    _selectedUsageTime = null;
     resetToGpsLocation();
     notifyListeners();
   }
 
-  String get mappedActivity => switch (_selectedActivity) {
+  static String mapActivityCode(String? raw) => switch (raw) {
         'Di Dalam Ruangan' || 'Dalam Ruangan (Indoor)' => 'indoor',
         'Di Luar Ruangan' || 'Luar Ruangan Ringan' => 'outdoor_light',
         'Luar Ruangan Intens' => 'outdoor_intense',
@@ -198,7 +313,7 @@ class EvaluationProvider extends ChangeNotifier {
         _ => 'indoor',
       };
 
-  String get mappedTexture => switch (_selectedTexture) {
+  static String mapTextureCode(String? raw) => switch (raw) {
         'Gel' => 'gel',
         'Cream' => 'cream',
         'Lotion' => 'lotion',
@@ -211,7 +326,7 @@ class EvaluationProvider extends ChangeNotifier {
         _ => 'gel',
       };
 
-  String get mappedFinish => switch (_selectedFinish) {
+  static String mapFinishCode(String? raw) => switch (raw) {
         'Matte' => 'matte',
         'Dewy' || 'Dewy / Glowy' => 'dewy',
         'Natural' || 'Natural / Satin' => 'natural',
@@ -219,36 +334,84 @@ class EvaluationProvider extends ChangeNotifier {
         _ => 'natural',
       };
 
-  String get mappedUsageTime {
-    if (!isNight) return 'realtime';
-    return switch (_selectedUsageTime) {
-      'Pagi Hari' => 'morning',
-      'Siang Hari' => 'afternoon',
-      'Malam Hari' => 'evening',
-      _ => 'morning',
-    };
-  }
+  String get mappedActivity => mapActivityCode(_selectedActivity);
+
+  String get mappedTexture => mapTextureCode(_selectedTexture);
+
+  String get mappedFinish => mapFinishCode(_selectedFinish);
 
   bool get isProfileValid {
-    if (_selectedSkinType == null ||
-        _selectedActivity == null ||
-        _selectedTexture == null ||
-        _selectedFinish == null) {
-      return false;
-    }
-    if (isNight && _selectedUsageTime == null) {
-      return false;
-    }
-    return true;
+    return _selectedSkinType != null &&
+        _selectedActivity != null &&
+        _selectedTexture != null &&
+        _selectedFinish != null;
   }
 
   bool get isReadyToEvaluate => _selectedProduct != null && isProfileValid;
 
+  /// Menghitung hasil evaluasi secara langsung & sinkron untuk kartu ringkas live.
+  /// Mengembalikan null jika produk/profil belum lengkap atau UV sedang error.
+  EvaluationResult? computeLiveEvaluation({
+    required HomeLocationProvider locationProvider,
+    required SkinProfileModel? skinProfile,
+  }) {
+    final product = _selectedProduct;
+    final effectiveSkinType = skinProfile?.skinType ?? _selectedSkinType;
+    if (product == null || effectiveSkinType == null) return null;
+
+    final resolved = resolveDisplayUv(locationProvider);
+    if (resolved.isError || resolved.uvIndex == null) return null;
+
+    final uvIndex = resolved.uvIndex!;
+    final uvRisk = _riskToCode(
+      resolved.riskLevel ?? UVRiskLevel.fromIndex(uvIndex),
+    );
+
+    final effectiveConcerns =
+        skinProfile?.skinConcerns ?? _selectedSkinConcerns;
+    final effectiveActivity = _selectedActivity ?? skinProfile?.activity;
+    final effectiveTexture =
+        skinProfile?.texturePreference ?? _selectedTexture;
+    final effectiveFinish = skinProfile?.finishPreference ?? _selectedFinish;
+
+    final input = EvaluationInput(
+      product: product,
+      skinType: effectiveSkinType,
+      skinConcerns: effectiveConcerns,
+      activityCode: mapActivityCode(effectiveActivity),
+      texturePreferenceCode: mapTextureCode(effectiveTexture),
+      finishPreferenceCode: mapFinishCode(effectiveFinish),
+      locationName: _isCustomLocation
+          ? (_customLocationName ?? 'Indonesia')
+          : locationProvider.readableAddress,
+      uvIndex: uvIndex,
+      uvRiskLevel: uvRisk,
+      usageTimeCode: resolved.isForecast ? 'daytime_peak' : 'realtime',
+      isForecastUv: resolved.isForecast,
+    );
+
+    final result = EvaluationScoringEngine.evaluate(
+      input: input,
+      catalog: _products,
+    );
+    _latestResult = result;
+    return result;
+  }
+
   /// Menjalankan evaluasi kecocokan secara langsung dan menyimpan hasilnya di memori.
   Future<EvaluationResult?> runEvaluation(
-    HomeLocationProvider locationProvider,
-  ) async {
-    if (!isReadyToEvaluate) return null;
+    HomeLocationProvider locationProvider, {
+    SkinProfileModel? skinProfile,
+  }) async {
+    final effectiveSkinType = skinProfile?.skinType ?? _selectedSkinType;
+    if (_selectedProduct == null || effectiveSkinType == null) return null;
+
+    final effectiveConcerns =
+        skinProfile?.skinConcerns ?? _selectedSkinConcerns;
+    final effectiveActivity = _selectedActivity ?? skinProfile?.activity;
+    final effectiveTexture =
+        skinProfile?.texturePreference ?? _selectedTexture;
+    final effectiveFinish = skinProfile?.finishPreference ?? _selectedFinish;
 
     _isEvaluating = true;
     notifyListeners();
@@ -274,40 +437,57 @@ class EvaluationProvider extends ChangeNotifier {
         locName = _customLocationName ?? 'Indonesia';
         uvIndex = _customUvIndex ?? locationProvider.uvIndex;
         uvRisk = _customUvRiskLevel ?? _riskToCode(locationProvider.uvRiskLevel);
+        isForecast = _customIsForecast;
       } else {
         lat = locationProvider.currentPosition?.latitude;
         lon = locationProvider.currentPosition?.longitude;
         locName = locationProvider.readableAddress;
-        uvIndex = locationProvider.uvIndex;
-        uvRisk = _riskToCode(locationProvider.uvRiskLevel);
-      }
 
-      // Jika malam hari atau ingin prakiraan besok, ambil prakiraan UV jendela waktu besok
-      if (lat != null && lon != null && isNight) {
-        final forecast = await _service.fetchUvForEvaluation(
-          latitude: lat,
-          longitude: lon,
-          usageTimeCode: mappedUsageTime,
-          isNight: true,
-        );
-        if (forecast != null) {
-          uvIndex = forecast.uvIndex;
-          uvRisk = forecast.riskLevel;
-          isForecast = forecast.isForecast;
+        if (isNight && lat != null && lon != null) {
+          if (_gpsForecastUvIndex != null &&
+              _gpsForecastLat == lat &&
+              _gpsForecastLon == lon) {
+            uvIndex = _gpsForecastUvIndex!;
+            uvRisk = _gpsForecastRiskLevel ??
+                _riskToCode(UVRiskLevel.fromIndex(uvIndex));
+            isForecast = true;
+          } else {
+            final forecast = await _service.fetchUvForEvaluation(
+              latitude: lat,
+              longitude: lon,
+            );
+            if (forecast != null) {
+              _gpsForecastUvIndex = forecast.uvIndex;
+              _gpsForecastRiskLevel = forecast.riskLevel;
+              _gpsForecastLat = lat;
+              _gpsForecastLon = lon;
+              uvIndex = forecast.uvIndex;
+              uvRisk = forecast.riskLevel;
+              isForecast = forecast.isForecast;
+            } else {
+              final resolved = resolveDisplayUv(locationProvider);
+              uvIndex = resolved.uvIndex ?? locationProvider.uvIndex;
+              uvRisk = _riskToCode(UVRiskLevel.fromIndex(uvIndex));
+              isForecast = resolved.isForecast;
+            }
+          }
+        } else {
+          uvIndex = locationProvider.uvIndex;
+          uvRisk = _riskToCode(locationProvider.uvRiskLevel);
         }
       }
 
       final input = EvaluationInput(
         product: _selectedProduct!,
-        skinType: _selectedSkinType!,
-        skinConcerns: _selectedSkinConcerns,
-        activityCode: mappedActivity,
-        texturePreferenceCode: mappedTexture,
-        finishPreferenceCode: mappedFinish,
+        skinType: effectiveSkinType,
+        skinConcerns: effectiveConcerns,
+        activityCode: mapActivityCode(effectiveActivity),
+        texturePreferenceCode: mapTextureCode(effectiveTexture),
+        finishPreferenceCode: mapFinishCode(effectiveFinish),
         locationName: locName,
         uvIndex: uvIndex,
         uvRiskLevel: uvRisk,
-        usageTimeCode: mappedUsageTime,
+        usageTimeCode: isForecast ? 'daytime_peak' : 'realtime',
         isForecastUv: isForecast,
       );
 

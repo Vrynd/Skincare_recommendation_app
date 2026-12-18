@@ -43,6 +43,8 @@ class CommonStrings {
         return isEn ? 'Create Recommendation' : 'Buat Rekomendasi';
       case '/evaluation-result':
         return isEn ? 'Evaluation Result' : 'Hasil Evaluasi';
+      case '/skin-profile':
+        return isEn ? 'Skin Profile' : 'Profil Kulit';
       case '/products':
         return isEn ? 'All Sunscreen Products' : 'Semua Produk Sunscreen';
       case '/favorites':

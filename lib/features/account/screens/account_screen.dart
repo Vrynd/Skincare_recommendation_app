@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:recommendation_app/core/routes/app_router.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bar.dart';
 import 'package:recommendation_app/core/widgets/app_scaffold.dart';
@@ -18,6 +20,7 @@ import 'package:recommendation_app/features/account/widgets/languange_sheet.dart
 import 'package:recommendation_app/features/account/widgets/notification_sheet.dart';
 import 'package:recommendation_app/features/account/widgets/theme_sheet.dart';
 import 'package:recommendation_app/features/navigations/provider/navigation_provider.dart';
+import 'package:recommendation_app/features/skin_profile/provider/skin_profile_provider.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -103,12 +106,19 @@ class _AccountScreenState extends State<AccountScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final localeProvider = context.watch<LocaleProvider>();
+    final skinProfile = context.watch<SkinProfileProvider>().profile;
     final user = context.watch<AuthProvider>().currentUser;
     if (user == null) {
       return const SizedBox.shrink();
     }
     final fullName = user.namaLengkap ?? l10n.common.guestUser;
     final email = user.email ?? 'email@domain.com';
+
+    final skinProfileSummary = skinProfile == null
+        ? l10n.skinProfile.accountNotSet
+        : '${skinProfile.skinType.localizedName(isEn: l10n.isEnglish)} · '
+            '${skinProfile.texturePreference} · '
+            '${skinProfile.finishPreference}';
 
     return AppScaffold(
       backgroundColor: context.colors.lightBackground,
@@ -117,7 +127,7 @@ class _AccountScreenState extends State<AccountScreen> {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 124),
           children: [
             AccountProfile(
               name: fullName,
@@ -128,6 +138,20 @@ class _AccountScreenState extends State<AccountScreen> {
                   ? l10n.account.statusActive
                   : l10n.account.statusInactive,
               // onTap: () => _showProfileDetail(),
+            ),
+            AppSpacing.v20,
+
+            AppContainer(
+              padding: EdgeInsets.zero,
+              showShadow: false,
+              opacity: 0.8,
+              child: AppTile.modern(
+                icon: HugeIcons.strokeRoundedDroplet,
+                iconColor: AppColors.accentPurple,
+                title: l10n.skinProfile.accountTileTitle,
+                subtitle: skinProfileSummary,
+                onTap: () => context.push(AppRouter.skinProfilePath),
+              ),
             ),
             AppSpacing.v20,
 

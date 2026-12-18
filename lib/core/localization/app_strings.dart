@@ -8,6 +8,7 @@ import 'package:recommendation_app/core/localization/sections/evaluation_strings
 import 'package:recommendation_app/core/localization/sections/history_strings.dart';
 import 'package:recommendation_app/core/localization/sections/home_strings.dart';
 import 'package:recommendation_app/core/localization/sections/recommendation_strings.dart';
+import 'package:recommendation_app/core/localization/sections/skin_profile_strings.dart';
 
 /// Kamus terpusat seluruh teks UI aplikasi dalam Bahasa Indonesia (`id`) dan English (`en`).
 class AppStrings {
@@ -19,6 +20,7 @@ class AppStrings {
   final HistoryStrings history;
   final RecommendationStrings recommendation;
   final EvaluationStrings evaluation;
+  final SkinProfileStrings skinProfile;
 
   factory AppStrings({required bool isEnglish}) {
     if (isEnglish) {
@@ -35,7 +37,8 @@ class AppStrings {
         home = const HomeStrings(isEn: true),
         history = const HistoryStrings(isEn: true),
         recommendation = const RecommendationStrings(isEn: true),
-        evaluation = const EvaluationStrings(isEn: true);
+        evaluation = const EvaluationStrings(isEn: true),
+        skinProfile = const SkinProfileStrings(isEn: true);
 
   const AppStrings._id()
       : isEnglish = false,
@@ -45,7 +48,8 @@ class AppStrings {
         home = const HomeStrings(isEn: false),
         history = const HistoryStrings(isEn: false),
         recommendation = const RecommendationStrings(isEn: false),
-        evaluation = const EvaluationStrings(isEn: false);
+        evaluation = const EvaluationStrings(isEn: false),
+        skinProfile = const SkinProfileStrings(isEn: false);
 }
 
 extension AppLocalizationContext on BuildContext {

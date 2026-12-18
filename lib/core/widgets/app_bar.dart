@@ -56,6 +56,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: titleSpacing,
       elevation: (scrollOffset / 40.0).clamp(0.0, 1.0) * 1.5,
       scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
       shadowColor: context.colors.shadow.withValues(
         alpha: (scrollOffset / 40.0).clamp(0.0, 1.0) * 0.12,
       ),

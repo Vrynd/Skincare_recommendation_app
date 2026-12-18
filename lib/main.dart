@@ -11,6 +11,7 @@ import 'package:recommendation_app/features/home/provider/bookmark_provider.dart
 import 'package:recommendation_app/features/home/provider/home_location_provider.dart';
 import 'package:recommendation_app/features/rekomendasi/provider/recommendation_provider.dart';
 import 'package:recommendation_app/features/rekomendasi/provider/recommendation_form_provider.dart';
+import 'package:recommendation_app/features/skin_profile/provider/skin_profile_provider.dart';
 import 'package:recommendation_app/features/navigations/provider/navigation_provider.dart';
 import 'package:recommendation_app/features/history/provider/history_provider.dart';
 
@@ -44,6 +45,15 @@ void main() async {
           create: (_) => BookmarkProvider()..syncUser(authProvider.currentUser?.idUser),
           update: (_, auth, previous) {
             final provider = previous ?? BookmarkProvider();
+            provider.syncUser(auth.currentUser?.idUser);
+            return provider;
+          },
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, SkinProfileProvider>(
+          create: (_) =>
+              SkinProfileProvider()..syncUser(authProvider.currentUser?.idUser),
+          update: (_, auth, previous) {
+            final provider = previous ?? SkinProfileProvider();
             provider.syncUser(auth.currentUser?.idUser);
             return provider;
           },

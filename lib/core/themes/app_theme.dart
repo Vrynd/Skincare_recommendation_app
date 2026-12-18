@@ -17,6 +17,9 @@ class AppTheme {
     useMaterial3: true,
     colorScheme: lightScheme,
     scaffoldBackgroundColor: AppColors.lightBackground,
+    appBarTheme: const AppBarTheme(
+      surfaceTintColor: Colors.transparent,
+    ),
     textTheme: AppFont.textTheme.apply(
       bodyColor: lightScheme.onSurface,
       displayColor: lightScheme.onSurface,
@@ -27,6 +30,9 @@ class AppTheme {
     useMaterial3: true,
     colorScheme: darkScheme,
     scaffoldBackgroundColor: AppColors.darkBackground,
+    appBarTheme: const AppBarTheme(
+      surfaceTintColor: Colors.transparent,
+    ),
     textTheme: AppFont.textTheme.apply(
       bodyColor: darkScheme.onSurface,
       displayColor: darkScheme.onSurface,

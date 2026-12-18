@@ -4,6 +4,7 @@ import 'package:recommendation_app/features/rekomendasi/models/skin_concern_mode
 import 'package:recommendation_app/features/home/provider/home_location_provider.dart';
 import 'package:recommendation_app/features/home/models/uv_risk_level.dart';
 import 'package:recommendation_app/features/home/services/home_uv_service.dart';
+import 'package:recommendation_app/features/skin_profile/models/skin_profile_model.dart';
 
 class RecommendationFormProvider extends ChangeNotifier {
   // Mode Formulir: 0 = Rekomendasi Rutin, 1 = Proteksi Hari Ini
@@ -253,6 +254,19 @@ class RecommendationFormProvider extends ChangeNotifier {
             UVRiskLevel.extreme => 'extreme',
           };
 
+    notifyListeners();
+  }
+
+  /// Mengisi formulir rekomendasi dari Profil Kulit tersimpan pengguna.
+  void applySkinProfile(SkinProfileModel profile) {
+    _selectedSkinType = profile.skinType;
+    _selectedSkinProblems = List<SkinConcernModel>.from(profile.skinConcerns);
+    _selectedActivity = profile.activity;
+    _selectedTexture = dynamicTextures.contains(profile.texturePreference)
+        ? profile.texturePreference
+        : null;
+    _selectedFinish = profile.finishPreference;
+    _isConfirmed = false;
     notifyListeners();
   }
 

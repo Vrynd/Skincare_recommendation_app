@@ -4,10 +4,13 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
 import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/routes/app_router.dart';
+import 'package:recommendation_app/core/themes/app_colors.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_bar.dart';
+import 'package:recommendation_app/core/widgets/app_container.dart';
 import 'package:recommendation_app/core/widgets/app_dock_sheet.dart';
 import 'package:recommendation_app/core/widgets/app_navigation.dart';
+import 'package:recommendation_app/core/widgets/app_radius.dart';
 import 'package:recommendation_app/core/widgets/app_scaffold.dart';
 import 'package:recommendation_app/core/widgets/app_snackbar.dart';
 import 'package:recommendation_app/core/widgets/app_spacing.dart';
@@ -18,6 +21,8 @@ import 'package:recommendation_app/features/rekomendasi/provider/recommendation_
 import 'package:recommendation_app/features/rekomendasi/provider/recommendation_provider.dart';
 import 'package:recommendation_app/features/rekomendasi/widgets/location_selector_sheet.dart';
 import 'package:recommendation_app/features/rekomendasi/widgets/recommendation_form.dart';
+import 'package:recommendation_app/features/skin_profile/models/skin_profile_model.dart';
+import 'package:recommendation_app/features/skin_profile/provider/skin_profile_provider.dart';
 
 class CreateRecommendationScreen extends StatefulWidget {
   const CreateRecommendationScreen({super.key});
@@ -283,6 +288,7 @@ class _CreateRecommendationScreenState
     final recStrings = context.l10n.recommendation;
     final provider = context.watch<RecommendationProvider>();
     final formProvider = context.watch<RecommendationFormProvider>();
+    final skinProfile = context.watch<SkinProfileProvider>().profile;
 
     return AppScaffold(
       backgroundColor: context.colors.lightBackground,
@@ -327,6 +333,18 @@ class _CreateRecommendationScreenState
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           children: [
             _buildModeTabSelector(context, formProvider),
+            AppSpacing.v12,
+            _SkinProfileQuickFillBanner(
+              profile: skinProfile,
+              onApply: (profile) {
+                formProvider.applySkinProfile(profile);
+                AppSnackBar.showSuccess(
+                  context,
+                  context.l10nRead.skinProfile.recAppliedToast,
+                );
+              },
+              onSetupTap: () => context.push(AppRouter.skinProfilePath),
+            ),
             AppSpacing.v16,
             const RecommendationForm(),
           ],
@@ -381,6 +399,138 @@ class _CreateRecommendationScreenState
           formProvider.setIsConfirmed(value);
         },
         onButtonTap: _tapToRecommendation,
+      ),
+    );
+  }
+}
+
+class _SkinProfileQuickFillBanner extends StatelessWidget {
+  final SkinProfileModel? profile;
+  final ValueChanged<SkinProfileModel> onApply;
+  final VoidCallback onSetupTap;
+
+  const _SkinProfileQuickFillBanner({
+    required this.profile,
+    required this.onApply,
+    required this.onSetupTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spStrings = l10n.skinProfile;
+    final current = profile;
+
+    if (current == null) {
+      return AppContainer.bordered(
+        borderRadius: AppRadius.br20,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            HugeIcon(
+              icon: HugeIcons.strokeRoundedDroplet,
+              color: AppColors.accentPurple,
+              size: 18,
+            ),
+            AppSpacing.h12,
+            Expanded(
+              child: Text(
+                spStrings.recSetupPrompt,
+                style: context.text.bodySmall?.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                  height: 1.35,
+                ),
+              ),
+            ),
+            AppSpacing.h8,
+            TextButton(
+              onPressed: onSetupTap,
+              style: TextButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                spStrings.recSetupLink,
+                style: context.text.labelMedium?.copyWith(
+                  color: context.colors.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final summary =
+        '${current.skinType.localizedName(isEn: l10n.isEnglish)} · '
+        '${current.texturePreference} · ${current.finishPreference}';
+
+    return AppContainer.bordered(
+      borderRadius: AppRadius.br20,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.accentPurple.withValues(alpha: 0.12),
+              borderRadius: AppRadius.br12,
+            ),
+            alignment: Alignment.center,
+            child: HugeIcon(
+              icon: HugeIcons.strokeRoundedDroplet,
+              color: AppColors.accentPurple,
+              size: 18,
+            ),
+          ),
+          AppSpacing.h12,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  spStrings.recUseProfileTitle,
+                  style: context.text.labelLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: context.colors.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  summary,
+                  style: context.text.bodySmall?.copyWith(
+                    color: context.colors.outline,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          AppSpacing.h8,
+          InkWell(
+            onTap: () => onApply(current),
+            borderRadius: AppRadius.br16,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: context.colors.primary.withValues(alpha: 0.12),
+                borderRadius: AppRadius.br16,
+              ),
+              child: Text(
+                spStrings.recApplyBtn,
+                style: context.text.labelMedium?.copyWith(
+                  color: context.colors.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

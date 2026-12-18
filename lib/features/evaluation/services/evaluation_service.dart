@@ -6,7 +6,8 @@ import 'package:recommendation_app/features/evaluation/models/evaluation_models.
 import 'package:recommendation_app/features/home/models/uv_risk_level.dart';
 
 /// Service untuk mengambil katalog sunscreen lengkap beserta klaim bertingkat
-/// dan data indeks UV Open-Meteo (real-time maupun prakiraan esok hari).
+/// dan data indeks UV Open-Meteo (real-time pada siang hari, atau otomatis
+/// prakiraan puncak siang hari bila dibuka saat malam/dini hari).
 class EvaluationService {
   final SupabaseClient _supabase = Supabase.instance.client;
 
@@ -101,12 +102,12 @@ class EvaluationService {
     }
   }
 
-  /// Mengambil nilai UV real-time atau prakiraan (jika malam hari + pilih waktu besok).
-  Future<({double uvIndex, String riskLevel, bool isForecast})?> fetchUvForEvaluation({
+  /// Mengambil nilai UV real-time pada jam 06:00–17:59, atau otomatis mengambil
+  /// prakiraan puncak UV siang hari (06:00–17:00) jika malam/dini hari.
+  Future<({double uvIndex, String riskLevel, bool isForecast})?>
+      fetchUvForEvaluation({
     required double latitude,
     required double longitude,
-    required String usageTimeCode,
-    required bool isNight,
   }) async {
     final url = Uri.parse(
       'https://api.open-meteo.com/v1/forecast'
@@ -126,29 +127,26 @@ class EvaluationService {
       final uvArray = hourly?['uv_index'] as List<dynamic>?;
       if (uvArray == null || uvArray.length < 48) return null;
 
-      final utcOffsetSeconds = (data['utc_offset_seconds'] as num?)?.toInt() ?? 0;
-      final localTime = DateTime.now()
-          .toUtc()
-          .add(Duration(seconds: utcOffsetSeconds));
+      final utcOffsetSeconds =
+          (data['utc_offset_seconds'] as num?)?.toInt() ?? 0;
+      final localTime =
+          DateTime.now().toUtc().add(Duration(seconds: utcOffsetSeconds));
       final localHour = localTime.hour.clamp(0, 23);
 
       double uvIndex;
       bool isForecast;
 
-      if (!isNight && usageTimeCode == 'realtime') {
+      if (localHour >= 6 && localHour < 18) {
         uvIndex = (uvArray[localHour] as num?)?.toDouble() ?? 0.0;
         isForecast = false;
       } else {
         isForecast = true;
-        final tomorrowSlice = uvArray.sublist(24, 48);
-        final hourIndices = switch (usageTimeCode) {
-          'afternoon' => const [10, 11, 12, 13],
-          'evening' => const [14, 15, 16, 17],
-          _ => const [6, 7, 8, 9],
-        };
+        // Jika dini hari (00:00–05:59) pakai puncak siang hari ini (index 6..17);
+        // jika malam hari (18:00–23:59) pakai puncak siang besok (index 30..41).
+        final dayOffset = localHour < 6 ? 0 : 24;
         var maxUv = 0.0;
-        for (final h in hourIndices) {
-          final val = (tomorrowSlice[h] as num?)?.toDouble() ?? 0.0;
+        for (int h = 6; h <= 17; h++) {
+          final val = (uvArray[dayOffset + h] as num?)?.toDouble() ?? 0.0;
           if (val > maxUv) maxUv = val;
         }
         uvIndex = maxUv;

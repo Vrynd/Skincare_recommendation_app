@@ -8,35 +8,24 @@ import 'package:recommendation_app/core/themes/app_colors.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/utils/product_asset_util.dart';
 import 'package:recommendation_app/core/widgets/app_bar.dart';
+import 'package:recommendation_app/core/widgets/app_bottom_sheet.dart';
 import 'package:recommendation_app/core/widgets/app_button.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
+import 'package:recommendation_app/core/widgets/app_divider.dart';
 import 'package:recommendation_app/core/widgets/app_radius.dart';
 import 'package:recommendation_app/core/widgets/app_scaffold.dart';
-import 'package:recommendation_app/core/widgets/app_snackbar.dart';
 import 'package:recommendation_app/core/widgets/app_spacing.dart';
 import 'package:recommendation_app/core/widgets/app_tile.dart';
 import 'package:recommendation_app/features/evaluation/models/evaluation_models.dart';
 import 'package:recommendation_app/features/evaluation/provider/evaluation_provider.dart';
-import 'package:recommendation_app/features/evaluation/services/evaluation_scoring_engine.dart';
 import 'package:recommendation_app/features/evaluation/widgets/evaluation_location_selector_sheet.dart';
 import 'package:recommendation_app/features/evaluation/widgets/evaluation_product_picker_sheet.dart';
-import 'package:recommendation_app/features/home/models/uv_risk_level.dart';
 import 'package:recommendation_app/features/home/provider/home_location_provider.dart';
-import 'package:recommendation_app/features/rekomendasi/models/skin_concern_model.dart';
-import 'package:recommendation_app/features/rekomendasi/models/skin_type_model.dart';
-import 'package:recommendation_app/features/rekomendasi/provider/recommendation_provider.dart';
-import 'package:recommendation_app/features/rekomendasi/widgets/multiple_choice.dart';
-import 'package:recommendation_app/features/rekomendasi/widgets/single_choice.dart';
-
-const _evalNoneConcern = SkinConcernModel(
-  skinConcernId: 'none',
-  skinConcernCode: 'none',
-  skinConcernName: 'Tidak Ada',
-  description: 'Tidak memiliki masalah kulit tertentu',
-);
+import 'package:recommendation_app/features/skin_profile/models/skin_profile_model.dart';
+import 'package:recommendation_app/features/skin_profile/provider/skin_profile_provider.dart';
 
 /// Halaman utama untuk mengevaluasi kecocokan produk sunscreen yang dimiliki pengguna.
-/// Urutan struktur: Lokasi -> Kategori Risiko -> Pilih Produk -> Formulir -> Tombol Evaluasi.
+/// Urutan struktur: Lokasi -> Kategori Risiko -> Profil Kulit (collapse) -> Pilih Produk -> Hasil Ringkas Live.
 class EvaluationScreen extends StatefulWidget {
   const EvaluationScreen({super.key});
 
@@ -55,38 +44,16 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
     'Berenang',
   ];
 
-  static const List<String> _textures = [
-    'Gel',
-    'Watery',
-    'Serum',
-    'Cream',
-    'Lotion',
-    'Milk',
-    'Stick',
-    'Spray',
-  ];
-
-  static const List<String> _finishes = [
-    'Matte',
-    'Dewy',
-    'Natural',
-    'Tone-Up',
-  ];
-
-  static const List<String> _usageTimes = [
-    'Pagi Hari',
-    'Siang Hari',
-    'Malam Hari',
-  ];
-
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.read<RecommendationProvider>().loadFormOptions();
-      context.read<EvaluationProvider>().loadProducts();
+      final evalProvider = context.read<EvaluationProvider>();
+      final locationProvider = context.read<HomeLocationProvider>();
+      evalProvider.loadProducts();
+      evalProvider.syncGpsDaytimePeakUv(locationProvider);
     });
   }
 
@@ -118,73 +85,77 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
     );
   }
 
-  Future<void> _submitEvaluation() async {
-    final l10n = context.l10nRead;
-    final evalStrings = l10n.evaluation;
-    final recStrings = l10n.recommendation;
-    final evalProvider = context.read<EvaluationProvider>();
-    final locationProvider = context.read<HomeLocationProvider>();
+  void _openActivityQuickPicker(
+    EvaluationProvider evalProvider,
+    SkinProfileModel profile,
+  ) {
+    final recStrings = context.l10nRead.recommendation;
+    final current = evalProvider.selectedActivity ?? profile.activity;
 
-    if (evalProvider.selectedProduct == null) {
-      AppSnackBar.showError(context, evalStrings.missingProduct);
-      return;
-    }
-
-    if (!evalProvider.isProfileValid) {
-      AppSnackBar.showError(
-        context,
-        evalProvider.isNight && evalProvider.selectedUsageTime == null
-            ? evalStrings.selectUsageTimeFirst
-            : evalStrings.incompleteForm,
-      );
-      return;
-    }
-
-    if (evalProvider.isCustomLocation && evalProvider.isLoadingCustomLocation) {
-      AppSnackBar.showError(context, recStrings.loadingCustomWeather);
-      return;
-    }
-
-    if (!evalProvider.isCustomLocation && locationProvider.isLoading) {
-      AppSnackBar.showError(context, recStrings.waitingGps);
-      return;
-    }
-
-    if (!evalProvider.isCustomLocation &&
-        (locationProvider.currentPosition == null ||
-            !locationProvider.hasPermissions)) {
-      AppSnackBar.showError(context, recStrings.locationPermissionBlocked);
-      EvaluationLocationSelectorSheet.show(context);
-      return;
-    }
-
-    final isUvFailed = evalProvider.isCustomLocation
-        ? evalProvider.isCustomUvError
-        : locationProvider.isUvError;
-
-    if (isUvFailed) {
-      AppSnackBar.showError(context, recStrings.uvServiceUnavailable);
-      return;
-    }
-
-    final result = await evalProvider.runEvaluation(locationProvider);
-    if (!mounted) return;
-
-    if (result != null) {
-      context.push(AppRouter.evaluationResultPath);
-    } else {
-      AppSnackBar.showError(context, evalStrings.evaluationFailed);
-    }
+    AppBottomSheet.show(
+      context: context,
+      showHandle: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            recStrings.activityLabelTitle,
+            style: context.text.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: context.colors.onSurface,
+            ),
+          ),
+          AppSpacing.v12,
+          AppContainer.bordered(
+            borderRadius: AppRadius.br24,
+            padding: EdgeInsets.zero,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (int i = 0; i < _activities.length; i++) ...[
+                  AppTile.modern(
+                    icon: HugeIcons.strokeRoundedActivity01,
+                    iconColor: _activities[i] == current
+                        ? context.colors.primary
+                        : context.colors.outline,
+                    title: recStrings.activityLabel(_activities[i]),
+                    trailing: _activities[i] == current
+                        ? Icon(
+                            Icons.check_circle_rounded,
+                            color: context.colors.primary,
+                            size: 20,
+                          )
+                        : null,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    showDivider: i < _activities.length - 1,
+                    onTap: () {
+                      evalProvider.setSelectedActivity(_activities[i]);
+                      Navigator.pop(context);
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
+          AppSpacing.v16,
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final evalStrings = l10n.evaluation;
-    final recStrings = l10n.recommendation;
     final evalProvider = context.watch<EvaluationProvider>();
-    final recProvider = context.watch<RecommendationProvider>();
+    final spProvider = context.watch<SkinProfileProvider>();
     final locationProvider = context.watch<HomeLocationProvider>();
+
+    final liveResult = evalProvider.computeLiveEvaluation(
+      locationProvider: locationProvider,
+      skinProfile: spProvider.profile,
+    );
 
     return AppScaffold(
       backgroundColor: context.colors.lightBackground,
@@ -207,7 +178,21 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
             ),
             AppSpacing.v16,
 
-            // ── 3. Pilih Produk (Gaya Upload File + Kartu Terpilih di Bawah) ──
+            // ── 3. Segmen Profil Kulit (Collapse by default) ──
+            _SkinProfileSummarySection(
+              profile: spProvider.profile,
+              activityOverride: evalProvider.selectedActivity,
+              onSetupOrEditTap: () => context.push(AppRouter.skinProfilePath),
+              onActivityTap: spProvider.profile == null
+                  ? null
+                  : () => _openActivityQuickPicker(
+                        evalProvider,
+                        spProvider.profile!,
+                      ),
+            ),
+            AppSpacing.v16,
+
+            // ── 4. Pilih Produk (Gaya Upload File + Kartu Terpilih) ──
             _ProductUploadSection(
               product: evalProvider.selectedProduct,
               isLoading: evalProvider.isLoadingProducts,
@@ -216,135 +201,464 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
               onRemoveTap: () => evalProvider.setSelectedProduct(null),
               onRetry: () => evalProvider.loadProducts(force: true),
             ),
-            AppSpacing.v16,
 
-            // ── 4. Formulir Profil, Aktivitas & Preferensi ──
-            SingleChoice<SkinTypeModel>(
-              indexNumber: '01',
-              question: recStrings.qSkinType,
-              options: recProvider.skinTypes,
-              selectedOption: evalProvider.selectedSkinType,
-              optionLabelBuilder: (type) =>
-                  type.localizedName(isEn: l10n.isEnglish),
-              isLoading:
-                  recProvider.isLoading && recProvider.skinTypes.isEmpty,
-              onOptionSelected: evalProvider.setSelectedSkinType,
-            ),
-            AppSpacing.v16,
-
-            MultipleChoice<SkinConcernModel>(
-              indexNumber: '02',
-              question: recStrings.qSkinConcern,
-              options: [
-                _evalNoneConcern,
-                ...recProvider.skinConcerns,
-              ],
-              selectedOptions: evalProvider.selectedSkinConcerns,
-              onOptionsChanged: (concerns) {
-                final noneAdded = concerns.contains(_evalNoneConcern) &&
-                    !evalProvider.selectedSkinConcerns
-                        .contains(_evalNoneConcern);
-                if (noneAdded) {
-                  evalProvider.setSelectedSkinConcerns([_evalNoneConcern]);
-                } else {
-                  final real = concerns
-                      .where((c) => c != _evalNoneConcern)
-                      .toList();
-                  evalProvider.setSelectedSkinConcerns(real);
-                }
-              },
-              optionLabelBuilder: (concern) =>
-                  concern.skinConcernId == 'none'
-                      ? recStrings.noneConcernName
-                      : concern.localizedName(isEn: l10n.isEnglish),
-              isLoading:
-                  recProvider.isLoading && recProvider.skinConcerns.isEmpty,
-            ),
-            AppSpacing.v16,
-
-            SingleChoice<String>(
-              indexNumber: '03',
-              question: evalStrings.qActivity,
-              options: _activities,
-              selectedOption: evalProvider.selectedActivity,
-              optionLabelBuilder: recStrings.activityLabel,
-              onOptionSelected: evalProvider.setSelectedActivity,
-            ),
-            AppSpacing.v16,
-
-            SingleChoice<String>(
-              indexNumber: '04',
-              question: evalStrings.qTexture,
-              options: _textures,
-              selectedOption: evalProvider.selectedTexture,
-              optionLabelBuilder: (t) => t,
-              onOptionSelected: evalProvider.setSelectedTexture,
-            ),
-            if (evalProvider.selectedTexture != null &&
-                recStrings
-                    .textureDescription(evalProvider.selectedTexture!)
-                    .isNotEmpty) ...[
-              AppSpacing.v12,
-              _FormInfoNote(
-                title: recStrings.textureInfoTitle(
-                  evalProvider.selectedTexture!,
-                ),
-                description: recStrings.textureDescription(
-                  evalProvider.selectedTexture!,
-                ),
-              ),
-            ],
-            AppSpacing.v16,
-
-            SingleChoice<String>(
-              indexNumber: '05',
-              question: evalStrings.qFinish,
-              options: _finishes,
-              selectedOption: evalProvider.selectedFinish,
-              optionLabelBuilder: (f) => f,
-              onOptionSelected: evalProvider.setSelectedFinish,
-            ),
-            if (evalProvider.selectedFinish != null &&
-                recStrings
-                    .finishDescription(evalProvider.selectedFinish!)
-                    .isNotEmpty) ...[
-              AppSpacing.v12,
-              _FormInfoNote(
-                title: recStrings.finishInfoTitle(
-                  evalProvider.selectedFinish!,
-                ),
-                description: recStrings.finishDescription(
-                  evalProvider.selectedFinish!,
-                ),
-              ),
-            ],
-
-            if (evalProvider.isNight) ...[
-              AppSpacing.v16,
-              SingleChoice<String>(
-                indexNumber: '06',
-                question: evalStrings.qUsageTime,
-                options: _usageTimes,
-                selectedOption: evalProvider.selectedUsageTime,
-                optionLabelBuilder: recStrings.usageTimeLabel,
-                onOptionSelected: evalProvider.setSelectedUsageTime,
-              ),
-            ],
-
-            AppSpacing.v24,
-
-            // ── 5. Tombol Evaluasi ──
-            AppButton.primary(
-              title: evalStrings.ctaEvaluate,
-              icon: HugeIcons.strokeRoundedSecurityCheck,
-              height: 54,
-              borderRadius: AppRadius.br24,
-              isLoading: evalProvider.isEvaluating,
-              onTap: _submitEvaluation,
+            // ── 5. Kartu Hasil Ringkas Otomatis (Live) ──
+            AnimatedSize(
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              child: evalProvider.selectedProduct == null
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: _LiveEvaluationSummaryCard(
+                        skinProfile: spProvider.profile,
+                        result: liveResult,
+                        onSetupProfileTap: () =>
+                            context.push(AppRouter.skinProfilePath),
+                        onViewDetailTap: () =>
+                            context.push(AppRouter.evaluationResultPath),
+                      ),
+                    ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _LiveEvaluationSummaryCard extends StatelessWidget {
+  final SkinProfileModel? skinProfile;
+  final EvaluationResult? result;
+  final VoidCallback onSetupProfileTap;
+  final VoidCallback onViewDetailTap;
+
+  const _LiveEvaluationSummaryCard({
+    required this.skinProfile,
+    required this.result,
+    required this.onSetupProfileTap,
+    required this.onViewDetailTap,
+  });
+
+  Color _verdictColor(EvaluationVerdict verdict) {
+    return switch (verdict) {
+      EvaluationVerdict.highlySuitable => AppColors.success,
+      EvaluationVerdict.suitable => AppColors.accentBlue,
+      EvaluationVerdict.fairlySuitable => AppColors.accentOrange,
+      EvaluationVerdict.reconsider => AppColors.accentRed,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final evalStrings = l10n.evaluation;
+    final spStrings = l10n.skinProfile;
+
+    if (skinProfile == null) {
+      return AppContainer.bordered(
+        borderRadius: AppRadius.br24,
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              spStrings.summaryEmptyTitle,
+              style: context.text.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: context.colors.onSurface,
+              ),
+            ),
+            AppSpacing.v4,
+            Text(
+              evalStrings.liveProfileMissingNote,
+              style: context.text.bodySmall?.copyWith(
+                color: context.colors.outline,
+                height: 1.4,
+              ),
+            ),
+            AppSpacing.v16,
+            AppButton.outline(
+              title: spStrings.setupProfileBtn,
+              height: 46,
+              borderRadius: AppRadius.br16,
+              onTap: onSetupProfileTap,
+            ),
+          ],
+        ),
+      );
+    }
+
+    final activeResult = result;
+    if (activeResult == null) {
+      return const SizedBox.shrink();
+    }
+
+    final verdictColor = _verdictColor(activeResult.verdict);
+    final matchedCount =
+        activeResult.criteria.where((c) => c.isFullyMet).length;
+    final totalCount = activeResult.criteria.length;
+
+    return AppContainer.bordered(
+      borderRadius: AppRadius.br24,
+      borderColor: verdictColor.withValues(alpha: 0.35),
+      padding: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onViewDetailTap,
+          splashColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 1. Skor besar + Kategori + 1 kalimat ringkasan
+              Padding(
+                padding: const EdgeInsets.all(18),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          evalStrings.matchScoreLabel,
+                          style: context.text.labelSmall?.copyWith(
+                            color: context.colors.outline,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${activeResult.matchScore}%',
+                          style: context.text.displaySmall?.copyWith(
+                            color: verdictColor,
+                            fontWeight: FontWeight.bold,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                    AppSpacing.h16,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: verdictColor.withValues(alpha: 0.12),
+                              borderRadius: AppRadius.br24,
+                            ),
+                            child: Text(
+                              evalStrings.verdictLabel(activeResult.verdict),
+                              style: context.text.labelMedium?.copyWith(
+                                color: verdictColor,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          AppSpacing.v8,
+                          Text(
+                            evalStrings.verdictHeadlineSummary(activeResult),
+                            style: context.text.bodySmall?.copyWith(
+                              color: context.colors.onSurfaceVariant,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const AppDivider.dashed(indent: 0, endIndent: 0),
+
+              // 2. Sorotan kriteria
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      evalStrings.criteriaMatchedCount(
+                        matchedCount,
+                        totalCount,
+                      ),
+                      style: context.text.labelMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: context.colors.onSurface,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      evalStrings.liveFocusNote(activeResult),
+                      style: context.text.bodySmall?.copyWith(
+                        color: context.colors.outline,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const AppDivider.dashed(indent: 0, endIndent: 0),
+
+              // 3. Footer: disclaimer singkat + aksi lihat rincian
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        evalStrings.shortDisclaimer,
+                        style: context.text.labelSmall?.copyWith(
+                          color: context.colors.outline,
+                        ),
+                      ),
+                    ),
+                    AppSpacing.h12,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          evalStrings.viewDetailsLink,
+                          style: context.text.labelMedium?.copyWith(
+                            color: context.colors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        HugeIcon(
+                          icon: HugeIcons.strokeRoundedArrowRight01,
+                          size: 16,
+                          color: context.colors.primary,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SkinProfileSummarySection extends StatefulWidget {
+  final SkinProfileModel? profile;
+  final String? activityOverride;
+  final VoidCallback onSetupOrEditTap;
+  final VoidCallback? onActivityTap;
+
+  const _SkinProfileSummarySection({
+    required this.profile,
+    this.activityOverride,
+    required this.onSetupOrEditTap,
+    this.onActivityTap,
+  });
+
+  @override
+  State<_SkinProfileSummarySection> createState() =>
+      _SkinProfileSummarySectionState();
+}
+
+class _SkinProfileSummarySectionState
+    extends State<_SkinProfileSummarySection> {
+  bool _isExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spStrings = l10n.skinProfile;
+    final current = widget.profile;
+
+    final headerTitle =
+        current == null ? spStrings.summaryEmptyTitle : spStrings.summaryTitle;
+
+    return AppContainer.bordered(
+      borderRadius: AppRadius.br24,
+      padding: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => setState(() => _isExpanded = !_isExpanded),
+              splashColor: Colors.transparent,
+              highlightColor: Colors.transparent,
+              hoverColor: Colors.transparent,
+              focusColor: Colors.transparent,
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        headerTitle,
+                        style: context.text.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: context.colors.onSurface,
+                        ),
+                      ),
+                    ),
+                    AnimatedRotation(
+                      turns: _isExpanded ? 0.5 : 0.0,
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeInOut,
+                      child: Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: context.colors.onSurfaceVariant,
+                        size: 22,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            child: !_isExpanded
+                ? const SizedBox.shrink()
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const AppDivider.dashed(indent: 0, endIndent: 0),
+                      if (current == null)
+                        Padding(
+                          padding: const EdgeInsets.all(18),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                spStrings.summaryEmptyDesc,
+                                style: context.text.bodySmall?.copyWith(
+                                  color: context.colors.outline,
+                                  height: 1.45,
+                                ),
+                              ),
+                              AppSpacing.v16,
+                              AppButton.outline(
+                                title: spStrings.setupProfileBtn,
+                                height: 48,
+                                borderRadius: AppRadius.br20,
+                                onTap: widget.onSetupOrEditTap,
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        _buildProfileRows(
+                          context,
+                          current: current,
+                        ),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileRows(
+    BuildContext context, {
+    required SkinProfileModel current,
+  }) {
+    final l10n = context.l10n;
+    final spStrings = l10n.skinProfile;
+    final recStrings = l10n.recommendation;
+    final activeConcerns = current.activeConcerns;
+    final concernText = activeConcerns.isEmpty
+        ? recStrings.noneConcernName
+        : activeConcerns
+            .map((c) => c.localizedName(isEn: l10n.isEnglish))
+            .join(', ');
+    final effectiveActivity = widget.activityOverride ?? current.activity;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppTile.modern(
+          icon: HugeIcons.strokeRoundedDroplet,
+          iconColor: AppColors.accentPurple,
+          title: recStrings.skinTypeLabel,
+          value: current.skinType.localizedName(isEn: l10n.isEnglish),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          showDivider: true,
+        ),
+        AppTile.modern(
+          icon: HugeIcons.strokeRoundedAlert01,
+          iconColor: AppColors.accentOrange,
+          title: recStrings.skinConcernsLabel,
+          trailing: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 170),
+            child: Text(
+              concernText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: context.text.bodyMedium?.copyWith(
+                color: context.colors.outline,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          showDivider: true,
+        ),
+        AppTile.modern(
+          icon: HugeIcons.strokeRoundedActivity01,
+          iconColor: AppColors.accentBlue,
+          title: recStrings.activityLabelTitle,
+          subtitle: spStrings.quickActivityOverride,
+          value: recStrings.activityLabel(effectiveActivity),
+          onTap: widget.onActivityTap,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          showDivider: true,
+        ),
+        AppTile.modern(
+          icon: HugeIcons.strokeRoundedSparkles,
+          iconColor: AppColors.accentTeal,
+          title: recStrings.textureLabel,
+          value: current.texturePreference,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          showDivider: true,
+        ),
+        AppTile.modern(
+          icon: HugeIcons.strokeRoundedCircle,
+          iconColor: AppColors.accentPink,
+          title: recStrings.finishLabel,
+          value: current.finishPreference,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          showDivider: true,
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+          child: SizedBox(
+            width: double.infinity,
+            child: AppButton.outline(
+              title: spStrings.editProfileAction,
+              height: 44,
+              borderRadius: AppRadius.br16,
+              onTap: widget.onSetupOrEditTap,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -379,26 +693,12 @@ class _ProductUploadSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: context.colors.primary,
-                ),
-              ),
-              AppSpacing.h12,
-              Expanded(
-                child: Text(
-                  evalStrings.sectionProductTitle,
-                  style: context.text.titleMedium?.copyWith(
-                    color: context.colors.onSurface,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            evalStrings.sectionProductTitle,
+            style: context.text.titleSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: context.colors.onSurface,
+            ),
           ),
           AppSpacing.v16,
 
@@ -536,10 +836,7 @@ class _SelectedUploadedProductTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tileColor = isDark
-        ? AppColors.seed.withValues(alpha: 0.18)
-        : AppColors.seed.withValues(alpha: 0.36);
+    final tileColor = context.colors.primaryContainer;
     final accentBorderColor = context.colors.primary.withValues(alpha: 0.15);
 
     return AppContainer.bordered(
@@ -598,7 +895,7 @@ class _SelectedUploadedProductTile extends StatelessWidget {
                         product.cleanName,
                         style: context.text.titleSmall?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: context.colors.onSurface,
+                          color: context.colors.onPrimaryContainer,
                           height: 1.25,
                         ),
                         maxLines: 1,
@@ -617,8 +914,8 @@ class _SelectedUploadedProductTile extends StatelessWidget {
                             child: Text(
                               '${product.spfLabel} · ${product.paGrade} · $statusLabel',
                               style: context.text.labelSmall?.copyWith(
-                                color: context.colors.onSurface
-                                    .withValues(alpha: 0.78),
+                                color: context.colors.onPrimaryContainer
+                                    .withValues(alpha: 0.8),
                                 fontWeight: FontWeight.w600,
                                 fontFeatures: const [
                                   FontFeature.tabularFigures(),
@@ -715,6 +1012,7 @@ class _EvaluationLocationCard extends StatelessWidget {
     final l10n = context.l10n;
     final recStrings = l10n.recommendation;
     final homeStrings = l10n.home;
+    final evalStrings = l10n.evaluation;
 
     final isCustom = evalProvider.isCustomLocation;
     final hasNoGps = !isCustom &&
@@ -729,18 +1027,11 @@ class _EvaluationLocationCard extends StatelessWidget {
             ? '$readableAddress • ${recStrings.tapToSelectCity}'
             : readableAddress);
 
-    final isUvFailed = isCustom
-        ? evalProvider.isCustomUvError
-        : locationProvider.isUvError;
-
-    final uvVal = isCustom
-        ? evalProvider.customUvIndex
-        : (locationProvider.isUvError ? null : locationProvider.uvIndex);
-
-    final riskLevel =
-        (uvVal != null && !isUvFailed) ? UVRiskLevel.fromIndex(uvVal) : null;
-    final target =
-        uvVal != null ? EvaluationScoringEngine.getUvTarget(uvVal) : null;
+    final resolved = evalProvider.resolveDisplayUv(locationProvider);
+    final isUvFailed = resolved.isError;
+    final isUvLoading = resolved.isLoading;
+    final uvVal = resolved.uvIndex;
+    final riskLevel = resolved.riskLevel;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -781,7 +1072,7 @@ class _EvaluationLocationCard extends StatelessWidget {
                     ? context.colors.error
                     : (riskLevel?.color ?? AppColors.accentOrange),
                 title: recStrings.riskCategoryLabel,
-                value: evalProvider.isLoadingCustomLocation
+                value: isUvLoading && uvVal == null
                     ? recStrings.loadingText
                     : (isUvFailed
                         ? recStrings.serviceFailedText
@@ -798,7 +1089,10 @@ class _EvaluationLocationCard extends StatelessWidget {
                 iconColor:
                     isUvFailed ? context.colors.error : AppColors.accentAmber,
                 title: recStrings.uvIndexValueLabel,
-                trailing: evalProvider.isLoadingCustomLocation
+                subtitle: resolved.isForecast && !isUvFailed
+                    ? evalStrings.daytimeForecastTag
+                    : null,
+                trailing: isUvLoading
                     ? const SizedBox(
                         width: 14,
                         height: 14,
@@ -807,9 +1101,7 @@ class _EvaluationLocationCard extends StatelessWidget {
                     : Text(
                         isUvFailed
                             ? recStrings.unavailableText
-                            : (uvVal != null
-                                ? '${uvVal.toStringAsFixed(1)} · Min SPF ${target?.spf ?? 30} ${target?.pa ?? 'PA+++'}'
-                                : '-'),
+                            : (uvVal != null ? uvVal.toStringAsFixed(1) : '-'),
                         style: context.text.bodyMedium?.copyWith(
                           color: isUvFailed
                               ? context.colors.error

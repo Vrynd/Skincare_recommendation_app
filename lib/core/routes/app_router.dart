@@ -9,6 +9,7 @@ import 'package:recommendation_app/features/home/screens/product_detail_screen.d
 import 'package:recommendation_app/features/navigations/screens/navigation_screen.dart';
 import 'package:recommendation_app/features/rekomendasi/screens/create_recommendation_screen.dart';
 import 'package:recommendation_app/features/rekomendasi/screens/result_recommendation_screen.dart';
+import 'package:recommendation_app/features/skin_profile/screens/skin_profile_screen.dart';
 
 class AppRouter {
   // Rute Path Fisik
@@ -23,6 +24,7 @@ class AppRouter {
   static const String createRecommendationPath = '/create-recommendation';
   static const String recommendationResultPath = '/recommendation-result';
   static const String evaluationResultPath = '/evaluation-result';
+  static const String skinProfilePath = '/skin-profile';
 
   // Rute Nama Logis (Named Routing)
   static const String splashName = 'splash';
@@ -36,6 +38,7 @@ class AppRouter {
   static const String createRecommendationName = 'create-recommendation';
   static const String recommendationResultName = 'recommendation-result';
   static const String evaluationResultName = 'evaluation-result';
+  static const String skinProfileName = 'skin-profile';
 
   static GoRouter createRouter(AuthProvider authProvider) {
     return GoRouter(
@@ -112,6 +115,11 @@ class AppRouter {
           path: evaluationResultPath,
           name: evaluationResultName,
           builder: (context, state) => const EvaluationResultScreen(),
+        ),
+        GoRoute(
+          path: skinProfilePath,
+          name: skinProfileName,
+          builder: (context, state) => const SkinProfileScreen(),
         ),
       ],
     );
