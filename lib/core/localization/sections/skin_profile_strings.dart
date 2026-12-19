@@ -9,6 +9,70 @@ class SkinProfileStrings {
       ? 'Save your skin profile once to reuse across recommendations and product evaluations.'
       : 'Simpan profil kulit Anda sekali untuk digunakan langsung di rekomendasi maupun evaluasi produk.';
 
+  // Status & freshness indicator on Skin Profile screen
+  String get statusSectionLabel =>
+      isEn ? 'LAST UPDATED' : 'TERAKHIR DIPERBARUI';
+  String get statusNotSetBadge => isEn ? 'Not Set' : 'Belum Diatur';
+  String get statusFreshBadge => isEn ? 'Up to Date' : 'Aktual';
+  String get statusReviewBadge => isEn ? 'Review' : 'Tinjau Ulang';
+  String get statusNotSetTitle =>
+      isEn ? 'No skin profile saved yet' : 'Profil kulit belum disimpan';
+  String get statusNotSetDesc => isEn
+      ? 'Complete the 5 steps below to save your baseline profile.'
+      : 'Lengkapi 5 langkah di bawah untuk menyimpan kondisi kulit Anda.';
+  String get warningTitleDefault =>
+      isEn ? 'Profile Notice' : 'Catatan Profil';
+  String get warningTitleStale =>
+      isEn ? 'Review Suggested' : 'Perlu Tinjau Ulang';
+  String get bottomWarningDefault => isEn
+      ? 'Used across recommendations & evaluations — update anytime if your skin condition changes.'
+      : 'Digunakan di rekomendasi & evaluasi produk — perbarui kapan saja jika kondisi kulit berubah.';
+  String bottomWarningStale(int days) => isEn
+      ? 'Not updated for $days days. Update your profile if your skin condition has changed.'
+      : 'Sudah $days hari belum diperbarui. Perbarui jika kondisi kulit Anda berubah agar hasil tetap akurat.';
+
+  String relativeUpdatedLabel(int days) {
+    if (days <= 0) return isEn ? 'Today' : 'Hari ini';
+    if (days == 1) return isEn ? 'Yesterday' : 'Kemarin';
+    return isEn ? '$days days ago' : '$days hari lalu';
+  }
+
+  String formattedUpdatedAt(DateTime dateTime) {
+    final local = dateTime.toLocal();
+    const monthsId = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
+    const monthsEn = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final month = (isEn ? monthsEn : monthsId)[local.month - 1];
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+    return '${local.day} $month ${local.year} · $hour:$minute';
+  }
+
   String get accountTileTitle => isEn ? 'Skin Profile' : 'Profil Kulit';
   String get accountNotSet =>
       isEn ? 'Not set · Tap to complete' : 'Belum diatur · Ketuk untuk atur';
@@ -17,6 +81,10 @@ class SkinProfileStrings {
       isEn ? 'Save Skin Profile' : 'Simpan Profil Kulit';
   String get updateBtn =>
       isEn ? 'Update Skin Profile' : 'Perbarui Profil Kulit';
+  String get slideToSaveBtn =>
+      isEn ? 'Slide to save profile' : 'Geser untuk menyimpan';
+  String get slideToUpdateBtn =>
+      isEn ? 'Slide to update profile' : 'Geser untuk memperbarui';
   String get resetBtn => isEn ? 'Clear Profile' : 'Hapus Profil';
   String get savedToast => isEn
       ? 'Skin profile saved successfully.'

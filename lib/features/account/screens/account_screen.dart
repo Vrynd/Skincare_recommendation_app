@@ -14,6 +14,7 @@ import 'package:recommendation_app/core/localization/app_strings.dart';
 import 'package:recommendation_app/core/localization/locale_provider.dart';
 import 'package:recommendation_app/core/themes/app_colors.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
+import 'package:recommendation_app/core/widgets/app_radius.dart';
 import 'package:recommendation_app/core/widgets/app_tile.dart';
 import 'package:recommendation_app/features/account/widgets/account_profile.dart';
 import 'package:recommendation_app/features/account/widgets/languange_sheet.dart';
@@ -141,10 +142,9 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
             AppSpacing.v20,
 
-            AppContainer(
+            AppContainer.bordered(
+              borderRadius: AppRadius.br24,
               padding: EdgeInsets.zero,
-              showShadow: false,
-              opacity: 0.8,
               child: AppTile.modern(
                 icon: HugeIcons.strokeRoundedDroplet,
                 iconColor: AppColors.accentPurple,
@@ -156,10 +156,9 @@ class _AccountScreenState extends State<AccountScreen> {
             AppSpacing.v20,
 
             GroupTitle(title: l10n.account.personalization),
-            AppContainer(
+            AppContainer.bordered(
+              borderRadius: AppRadius.br24,
               padding: EdgeInsets.zero,
-              showShadow: false,
-              opacity: 0.8,
               child: Column(
                 children: [
                   AppTile.modern(
@@ -201,9 +200,8 @@ class _AccountScreenState extends State<AccountScreen> {
             AppSpacing.v20,
 
             GroupTitle(title: l10n.account.privacyAndSecurity),
-            AppContainer(
-              showShadow: false,
-              opacity: 0.8,
+            AppContainer.bordered(
+              borderRadius: AppRadius.br24,
               padding: EdgeInsets.zero,
               child: Column(
                 children: [
@@ -232,9 +230,8 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
             AppSpacing.v20,
 
-            AppContainer(
-              showShadow: false,
-              opacity: 0.8,
+            AppContainer.bordered(
+              borderRadius: AppRadius.br24,
               padding: EdgeInsets.zero,
               child: AppTile.modern(
                 icon: HugeIcons.strokeRoundedLogout01,

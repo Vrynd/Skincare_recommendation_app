@@ -31,9 +31,7 @@ class SingleChoice<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppContainer(
-      opacity: 0.6,
-      showShadow: false,
+    return AppContainer.bordered(
       borderRadius: AppRadius.br32,
       padding: const EdgeInsets.all(20),
       child: Column(

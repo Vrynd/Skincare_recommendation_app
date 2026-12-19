@@ -29,10 +29,8 @@ class AccountProfile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(24),
-      child: AppContainer(
+      child: AppContainer.bordered(
         borderRadius: AppRadius.br24,
-        opacity: 0.8,
-        showShadow: false,
         padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
