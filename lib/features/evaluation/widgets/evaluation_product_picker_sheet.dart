@@ -34,7 +34,7 @@ class EvaluationProductPickerSheet extends StatefulWidget {
       showHandle: true,
       wrapInScrollView: false,
       height: screenHeight * 0.85,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.zero,
       child: EvaluationProductPickerSheet(
         products: products,
         selectedProduct: selectedProduct,
@@ -82,113 +82,115 @@ class _EvaluationProductPickerSheetState
     final evalStrings = context.l10n.evaluation;
     final items = _filteredProducts;
     final isSearching = _searchQuery.isNotEmpty;
+    final bottomPad = MediaQuery.of(context).padding.bottom + 20;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          evalStrings.pickerTitle,
-          style: context.text.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: context.colors.onSurface,
-          ),
+        AppBottomSheetHeader(
+          title: evalStrings.pickerTitle,
+          subtitle: evalStrings.pickerDesc,
         ),
-        AppSpacing.v4,
-        Text(
-          evalStrings.pickerDesc,
-          style: context.text.bodySmall?.copyWith(
-            color: context.colors.outline,
-            height: 1.4,
-          ),
-        ),
-        AppSpacing.v16,
-        Container(
-          decoration: BoxDecoration(
-            color: context.colors.surfaceContainerHighest.withValues(alpha: 0.4),
-            borderRadius: AppRadius.br16,
-            border: Border.all(
-              color: context.colors.outline.withValues(alpha: 0.15),
-            ),
-          ),
-          child: TextField(
-            controller: _searchController,
-            style: context.text.bodyMedium,
-            decoration: InputDecoration(
-              hintText: evalStrings.pickerSearchHint,
-              hintStyle: context.text.bodyMedium?.copyWith(
-                color: context.colors.outline,
-              ),
-              prefixIcon: Icon(
-                Icons.search_rounded,
-                color: context.colors.outline,
-                size: 22,
-              ),
-              suffixIcon: _searchController.text.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                      onPressed: () => _searchController.clear(),
-                    )
-                  : null,
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
-              ),
-            ),
-          ),
-        ),
-        AppSpacing.v16,
-        Text(
-          isSearching
-              ? evalStrings.pickerSearchCount(items.length)
-              : evalStrings.pickerCatalogCount(items.length),
-          style: context.text.labelSmall?.copyWith(
-            color: context.colors.outline,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.9,
-          ),
-        ),
-        AppSpacing.v12,
         Expanded(
-          child: items.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      evalStrings.pickerEmpty,
-                      style: context.text.bodySmall?.copyWith(
-                        color: context.colors.outline,
-                      ),
-                      textAlign: TextAlign.center,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: context.colors.surfaceContainerHighest
+                        .withValues(alpha: 0.4),
+                    borderRadius: AppRadius.br16,
+                    border: Border.all(
+                      color: context.colors.outline.withValues(alpha: 0.15),
                     ),
                   ),
-                )
-              : GridView.builder(
-                  padding: const EdgeInsets.only(top: 4, bottom: 24),
-                  physics: const BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
+                  child: TextField(
+                    controller: _searchController,
+                    style: context.text.bodyMedium,
+                    decoration: InputDecoration(
+                      hintText: evalStrings.pickerSearchHint,
+                      hintStyle: context.text.bodyMedium?.copyWith(
+                        color: context.colors.outline,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        color: context.colors.outline,
+                        size: 22,
+                      ),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              onPressed: () => _searchController.clear(),
+                            )
+                          : null,
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                    ),
                   ),
-                  itemCount: items.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.78,
-                  ),
-                  itemBuilder: (context, index) {
-                    final product = items[index];
-                    final isSelected =
-                        widget.selectedProduct?.productId == product.productId;
-                    return _PickerGridCard(
-                      product: product,
-                      isSelected: isSelected,
-                      onTap: () {
-                        widget.onProductSelected(product);
-                        Navigator.pop(context);
-                      },
-                    );
-                  },
                 ),
+                AppSpacing.v16,
+                Text(
+                  isSearching
+                      ? evalStrings.pickerSearchCount(items.length)
+                      : evalStrings.pickerCatalogCount(items.length),
+                  style: context.text.labelSmall?.copyWith(
+                    color: context.colors.outline,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.9,
+                  ),
+                ),
+                AppSpacing.v12,
+                Expanded(
+                  child: items.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              evalStrings.pickerEmpty,
+                              style: context.text.bodySmall?.copyWith(
+                                color: context.colors.outline,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        )
+                      : GridView.builder(
+                          padding: EdgeInsets.only(top: 4, bottom: bottomPad),
+                          physics: const BouncingScrollPhysics(
+                            parent: AlwaysScrollableScrollPhysics(),
+                          ),
+                          itemCount: items.length,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            childAspectRatio: 0.78,
+                          ),
+                          itemBuilder: (context, index) {
+                            final product = items[index];
+                            final isSelected =
+                                widget.selectedProduct?.productId ==
+                                    product.productId;
+                            return _PickerGridCard(
+                              product: product,
+                              isSelected: isSelected,
+                              onTap: () {
+                                widget.onProductSelected(product);
+                                Navigator.pop(context);
+                              },
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );

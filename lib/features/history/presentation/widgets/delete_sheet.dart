@@ -45,6 +45,7 @@ class DeleteSheet extends StatefulWidget {
   }) {
     return AppBottomSheet.show(
       context: context,
+      padding: EdgeInsets.zero,
       child: DeleteSheet(
         title: title,
         description: description,
@@ -71,47 +72,61 @@ class _ConfirmSheetState extends State<DeleteSheet> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 24,
       children: [
-        if (widget.icon != null)
-          _ConfirmIllustration(
-            icon: widget.icon,
-            color:
-                widget.iconColor ??
-                (widget.isDanger
-                    ? context.colors.error
-                    : context.colors.primary),
-          ),
-        _ConfirmHeader(title: widget.title, description: widget.description),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          spacing: 16,
-          children: [
-            Expanded(
-              child: AppButton.outline(
-                title: widget.cancelText ?? context.l10n.common.cancel,
-                onTap: _isLoading
-                    ? null
-                    : () {
-                        Navigator.pop(context);
-                        widget.onCancel?.call();
-                      },
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 20,
+            children: [
+              if (widget.icon != null)
+                _ConfirmIllustration(
+                  icon: widget.icon,
+                  color:
+                      widget.iconColor ??
+                      (widget.isDanger
+                          ? context.colors.error
+                          : context.colors.primary),
+                ),
+              _ConfirmHeader(
+                title: widget.title,
+                description: widget.description,
               ),
-            ),
-            Expanded(
-              child: widget.isDanger
-                  ? AppButton.danger(
-                      title: widget.confirmText,
-                      isLoading: _isLoading,
-                      onTap: _handleConfirm,
-                    )
-                  : AppButton.primary(
-                      title: widget.confirmText,
-                      isLoading: _isLoading,
-                      onTap: _handleConfirm,
-                    ),
-            ),
-          ],
+            ],
+          ),
+        ),
+        AppBottomSheetFooter(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            spacing: 16,
+            children: [
+              Expanded(
+                child: AppButton.outline(
+                  title: widget.cancelText ?? context.l10n.common.cancel,
+                  onTap: _isLoading
+                      ? null
+                      : () {
+                          Navigator.pop(context);
+                          widget.onCancel?.call();
+                        },
+                ),
+              ),
+              Expanded(
+                child: widget.isDanger
+                    ? AppButton.danger(
+                        title: widget.confirmText,
+                        isLoading: _isLoading,
+                        onTap: _handleConfirm,
+                      )
+                    : AppButton.primary(
+                        title: widget.confirmText,
+                        isLoading: _isLoading,
+                        onTap: _handleConfirm,
+                      ),
+              ),
+            ],
+          ),
         ),
       ],
     );

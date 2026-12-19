@@ -139,3 +139,107 @@ class AppBottomSheet extends StatelessWidget {
     );
   }
 }
+
+/// Header standar bottom sheet (mengikuti gaya ProductFilterSheet):
+/// judul di kiri, aksi/indikator opsional di kanan, deskripsi opsional di bawah,
+/// dan garis pemisah tipis penuh di bagian bawah header.
+class AppBottomSheetHeader extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  const AppBottomSheetHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: context.text.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: context.colors.onSurface,
+                      ),
+                    ),
+                  ),
+                  if (trailing != null) ...[
+                    const SizedBox(width: 12),
+                    trailing!,
+                  ],
+                ],
+              ),
+              if (subtitle != null && subtitle!.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  subtitle!,
+                  style: context.text.bodySmall?.copyWith(
+                    color: context.colors.outline,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        Divider(
+          height: 1,
+          thickness: 1,
+          color: context.colors.outline.withValues(alpha: 0.1),
+        ),
+      ],
+    );
+  }
+}
+
+/// Footer standar bottom sheet (mengikuti gaya ProductFilterSheet):
+/// kontainer datar dengan garis pemisah atas tipis dan padding bawah
+/// menyesuaikan gesture/navigation bar perangkat.
+class AppBottomSheetFooter extends StatelessWidget {
+  final Widget child;
+
+  const AppBottomSheetFooter({
+    super.key,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(
+        20,
+        12,
+        20,
+        MediaQuery.of(context).padding.bottom + 20,
+      ),
+      decoration: BoxDecoration(
+        color: context.colors.surfaceContainerLowest,
+        border: Border(
+          top: BorderSide(
+            color: context.colors.outline.withValues(alpha: 0.1),
+            width: 1,
+          ),
+        ),
+      ),
+      child: child,
+    );
+  }
+}

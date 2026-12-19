@@ -92,53 +92,52 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
     final recStrings = context.l10nRead.recommendation;
     final current = evalProvider.selectedActivity ?? profile.activity;
 
+    final bottomPad = MediaQuery.of(context).padding.bottom + 20;
     AppBottomSheet.show(
       context: context,
       showHandle: true,
+      padding: EdgeInsets.zero,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            recStrings.activityLabelTitle,
-            style: context.text.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: context.colors.onSurface,
-            ),
-          ),
-          AppSpacing.v12,
-          AppContainer.bordered(
-            borderRadius: AppRadius.br24,
-            padding: EdgeInsets.zero,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (int i = 0; i < _activities.length; i++) ...[
-                  AppTile.modern(
-                    icon: HugeIcons.strokeRoundedActivity01,
-                    iconColor: _activities[i] == current
-                        ? context.colors.primary
-                        : context.colors.outline,
-                    title: recStrings.activityLabel(_activities[i]),
-                    trailing: _activities[i] == current
-                        ? Icon(
-                            Icons.check_circle_rounded,
-                            color: context.colors.primary,
-                            size: 20,
-                          )
-                        : null,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    showDivider: i < _activities.length - 1,
-                    onTap: () {
-                      evalProvider.setSelectedActivity(_activities[i]);
-                      Navigator.pop(context);
-                    },
-                  ),
+          AppBottomSheetHeader(title: recStrings.activityLabelTitle),
+          Padding(
+            padding: EdgeInsets.fromLTRB(20, 18, 20, bottomPad),
+            child: AppContainer.bordered(
+              borderRadius: AppRadius.br24,
+              borderColor: context.colors.outline.withValues(alpha: 0.12),
+              padding: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (int i = 0; i < _activities.length; i++) ...[
+                    AppTile.modern(
+                      icon: HugeIcons.strokeRoundedActivity01,
+                      iconColor: _activities[i] == current
+                          ? context.colors.primary
+                          : context.colors.outline,
+                      title: recStrings.activityLabel(_activities[i]),
+                      trailing: _activities[i] == current
+                          ? Icon(
+                              Icons.check_circle_rounded,
+                              color: context.colors.primary,
+                              size: 20,
+                            )
+                          : null,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      showDivider: i < _activities.length - 1,
+                      onTap: () {
+                        evalProvider.setSelectedActivity(_activities[i]);
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-          AppSpacing.v16,
         ],
       ),
     );

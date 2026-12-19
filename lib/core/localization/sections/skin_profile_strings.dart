@@ -9,6 +9,16 @@ class SkinProfileStrings {
       ? 'Save your skin profile once to reuse across recommendations and product evaluations.'
       : 'Simpan profil kulit Anda sekali untuk digunakan langsung di rekomendasi maupun evaluasi produk.';
 
+  // Section headers & settings labels on Skin Profile screen
+  String get sectionSkinCondition =>
+      isEn ? 'SKIN CONDITION' : 'KONDISI KULIT';
+  String get sectionPreferences =>
+      isEn ? 'HABITS & PREFERENCES' : 'KEBIASAAN & PREFERENSI';
+  String get notSelectedLabel => isEn ? 'Select' : 'Pilih';
+  String get applySelectionBtn => isEn ? 'Apply' : 'Terapkan';
+  String get concernMaxHint =>
+      isEn ? 'Select up to 2 concerns' : 'Pilih maksimal 2 masalah kulit';
+
   // Status & freshness indicator on Skin Profile screen
   String get statusSectionLabel =>
       isEn ? 'LAST UPDATED' : 'TERAKHIR DIPERBARUI';

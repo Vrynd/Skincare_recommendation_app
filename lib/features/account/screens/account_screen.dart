@@ -18,7 +18,6 @@ import 'package:recommendation_app/core/widgets/app_radius.dart';
 import 'package:recommendation_app/core/widgets/app_tile.dart';
 import 'package:recommendation_app/features/account/widgets/account_profile.dart';
 import 'package:recommendation_app/features/account/widgets/languange_sheet.dart';
-import 'package:recommendation_app/features/account/widgets/notification_sheet.dart';
 import 'package:recommendation_app/features/account/widgets/theme_sheet.dart';
 import 'package:recommendation_app/features/navigations/provider/navigation_provider.dart';
 import 'package:recommendation_app/features/skin_profile/provider/skin_profile_provider.dart';
@@ -31,7 +30,6 @@ class AccountScreen extends StatefulWidget {
 }
 
 class _AccountScreenState extends State<AccountScreen> {
-  String _notificationStatus = 'Aktif';
   String _themeMode = 'Terang';
 
   void _goToChangePassword() {}
@@ -39,18 +37,6 @@ class _AccountScreenState extends State<AccountScreen> {
   void _goToAuthentication() async {}
 
   void _goToPrivacy() async {}
-
-  void _tapToNotification() async {
-    NotificationSheet.show(
-      context: context,
-      currentValue: _notificationStatus,
-      onSelected: (value) {
-        setState(() {
-          _notificationStatus = value;
-        });
-      },
-    );
-  }
 
   void _tapToLanguage() async {
     final localeProvider = context.read<LocaleProvider>();
@@ -142,19 +128,6 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
             AppSpacing.v20,
 
-            AppContainer.bordered(
-              borderRadius: AppRadius.br24,
-              padding: EdgeInsets.zero,
-              child: AppTile.modern(
-                icon: HugeIcons.strokeRoundedDroplet,
-                iconColor: AppColors.accentPurple,
-                title: l10n.skinProfile.accountTileTitle,
-                subtitle: skinProfileSummary,
-                onTap: () => context.push(AppRouter.skinProfilePath),
-              ),
-            ),
-            AppSpacing.v20,
-
             GroupTitle(title: l10n.account.personalization),
             AppContainer.bordered(
               borderRadius: AppRadius.br24,
@@ -162,15 +135,11 @@ class _AccountScreenState extends State<AccountScreen> {
               child: Column(
                 children: [
                   AppTile.modern(
-                    icon: _notificationStatus == 'Aktif'
-                        ? HugeIcons.strokeRoundedNotification01
-                        : HugeIcons.strokeRoundedNotificationOff01,
-                    iconColor: AppColors.accentAmber,
-                    title: l10n.account.notifications,
-                    value: l10n.account.localizeNotificationValue(
-                      _notificationStatus,
-                    ),
-                    onTap: () => _tapToNotification(),
+                    icon: HugeIcons.strokeRoundedDroplet,
+                    iconColor: AppColors.accentPurple,
+                    title: l10n.skinProfile.accountTileTitle,
+                    subtitle: skinProfileSummary,
+                    onTap: () => context.push(AppRouter.skinProfilePath),
                     showDivider: true,
                   ),
                   AppTile.modern(

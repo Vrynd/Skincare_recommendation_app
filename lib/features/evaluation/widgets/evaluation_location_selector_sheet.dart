@@ -21,7 +21,7 @@ class EvaluationLocationSelectorSheet extends StatefulWidget {
       showHandle: true,
       wrapInScrollView: false,
       height: screenHeight * 0.85,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.zero,
       child: const EvaluationLocationSelectorSheet(),
     );
   }
@@ -90,136 +90,127 @@ class _EvaluationLocationSelectorSheetState
   Widget build(BuildContext context) {
     final evalProvider = context.watch<EvaluationProvider>();
     final recStrings = context.l10n.recommendation;
+    final bottomPad = MediaQuery.of(context).padding.bottom + 20;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                recStrings.locSheetTitle,
-                style: context.text.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: context.colors.onSurface,
-                ),
-              ),
-            ),
-            if (evalProvider.isCustomLocation)
-              InkWell(
-                onTap: () {
-                  evalProvider.resetToGpsLocation();
-                  Navigator.pop(context);
-                },
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      HugeIcon(
-                        icon: HugeIcons.strokeRoundedGps01,
-                        color: context.colors.primary,
-                        size: 14,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        recStrings.useGps,
-                        style: context.text.labelSmall?.copyWith(
-                          color: context.colors.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-        AppSpacing.v4,
-        Text(
-          recStrings.locSheetDesc,
-          style: context.text.bodySmall?.copyWith(
-            color: context.colors.outline,
-            height: 1.4,
-          ),
-        ),
-        AppSpacing.v16,
-        Container(
-          decoration: BoxDecoration(
-            color: context.colors.surfaceContainerHighest.withValues(alpha: 0.4),
-            borderRadius: AppRadius.br16,
-            border: Border.all(
-              color: context.colors.outline.withValues(alpha: 0.15),
-            ),
-          ),
-          child: TextField(
-            controller: _searchController,
-            style: context.text.bodyMedium,
-            decoration: InputDecoration(
-              hintText: recStrings.locSearchHint,
-              hintStyle: context.text.bodyMedium?.copyWith(
-                color: context.colors.outline,
-              ),
-              prefixIcon: Icon(
-                Icons.search_rounded,
-                color: context.colors.outline,
-                size: 22,
-              ),
-              suffixIcon: _searchController.text.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                      onPressed: () => _searchController.clear(),
-                    )
-                  : (_isSearching
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: Padding(
-                            padding: EdgeInsets.all(12),
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        )
-                      : null),
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
-              ),
-            ),
-          ),
-        ),
-        AppSpacing.v16,
-        Text(
-          _searchController.text.trim().isEmpty
-              ? recStrings.locPopularCities
-              : recStrings.locSearchResults,
-          style: context.text.labelSmall?.copyWith(
-            color: context.colors.outline,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.0,
-          ),
-        ),
-        AppSpacing.v8,
-        Expanded(
-          child: _cities.isEmpty
-              ? Center(
+        AppBottomSheetHeader(
+          title: recStrings.locSheetTitle,
+          subtitle: recStrings.locSheetDesc,
+          trailing: evalProvider.isCustomLocation
+              ? InkWell(
+                  onTap: () {
+                    evalProvider.resetToGpsLocation();
+                    Navigator.pop(context);
+                  },
+                  borderRadius: BorderRadius.circular(8),
                   child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      recStrings.locNotFound,
-                      style: context.text.bodySmall?.copyWith(
-                        color: context.colors.outline,
-                      ),
-                      textAlign: TextAlign.center,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        HugeIcon(
+                          icon: HugeIcons.strokeRoundedGps01,
+                          color: context.colors.primary,
+                          size: 14,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          recStrings.useGps,
+                          style: context.text.labelSmall?.copyWith(
+                            color: context.colors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 )
-              : ListView.separated(
-                  padding: const EdgeInsets.only(top: 4, bottom: 24),
+              : null,
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: context.colors.surfaceContainerHighest
+                        .withValues(alpha: 0.4),
+                    borderRadius: AppRadius.br16,
+                    border: Border.all(
+                      color: context.colors.outline.withValues(alpha: 0.15),
+                    ),
+                  ),
+                  child: TextField(
+                    controller: _searchController,
+                    style: context.text.bodyMedium,
+                    decoration: InputDecoration(
+                      hintText: recStrings.locSearchHint,
+                      hintStyle: context.text.bodyMedium?.copyWith(
+                        color: context.colors.outline,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        color: context.colors.outline,
+                        size: 22,
+                      ),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              onPressed: () => _searchController.clear(),
+                            )
+                          : (_isSearching
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: Padding(
+                                    padding: EdgeInsets.all(12),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                )
+                              : null),
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                    ),
+                  ),
+                ),
+                AppSpacing.v16,
+                Text(
+                  _searchController.text.trim().isEmpty
+                      ? recStrings.locPopularCities
+                      : recStrings.locSearchResults,
+                  style: context.text.labelSmall?.copyWith(
+                    color: context.colors.outline,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                AppSpacing.v8,
+                Expanded(
+                  child: _cities.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              recStrings.locNotFound,
+                              style: context.text.bodySmall?.copyWith(
+                                color: context.colors.outline,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: EdgeInsets.only(top: 4, bottom: bottomPad),
                   physics: const BouncingScrollPhysics(
                     parent: AlwaysScrollableScrollPhysics(),
                   ),
@@ -292,6 +283,10 @@ class _EvaluationLocationSelectorSheetState
                     );
                   },
                 ),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );

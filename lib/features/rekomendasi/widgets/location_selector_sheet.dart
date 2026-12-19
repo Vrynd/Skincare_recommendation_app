@@ -21,7 +21,7 @@ class LocationSelectorSheet extends StatefulWidget {
       showHandle: true,
       wrapInScrollView: false,
       height: screenHeight * 0.85,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.zero,
       child: const LocationSelectorSheet(),
     );
   }
@@ -90,146 +90,135 @@ class _LocationSelectorSheetState extends State<LocationSelectorSheet> {
   Widget build(BuildContext context) {
     final formProvider = context.watch<RecommendationFormProvider>();
     final locationProvider = context.watch<HomeLocationProvider>();
+    final recStrings = context.l10n.recommendation;
+    final bottomPad = MediaQuery.of(context).padding.bottom + 20;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // ── Judul & Keterangan ──────────────────────────────────────────
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Text(
-                context.l10n.recommendation.locSheetTitle,
-                style: context.text.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: context.colors.onSurface,
-                ),
-              ),
-            ),
-            if (formProvider.isCustomLocation)
-              InkWell(
-                onTap: () {
-                  formProvider.resetToGpsLocation(locationProvider);
-                  Navigator.pop(context);
-                },
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      HugeIcon(
-                        icon: HugeIcons.strokeRoundedGps01,
-                        color: context.colors.primary,
-                        size: 14,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        context.l10n.recommendation.useGps,
-                        style: context.text.labelSmall?.copyWith(
-                          color: context.colors.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-        AppSpacing.v4,
-        Text(
-          context.l10n.recommendation.locSheetDesc,
-          style: context.text.bodySmall?.copyWith(
-            color: context.colors.outline,
-            height: 1.4,
-          ),
-        ),
-        AppSpacing.v16,
-
-        // ── Kolom Pencarian Kota ───────────────────────────────────────
-        Container(
-          decoration: BoxDecoration(
-            color: context.colors.surfaceContainerHighest.withValues(alpha: 0.4),
-            borderRadius: AppRadius.br16,
-            border: Border.all(
-              color: context.colors.outline.withValues(alpha: 0.15),
-            ),
-          ),
-          child: TextField(
-            controller: _searchController,
-            style: context.text.bodyMedium,
-            decoration: InputDecoration(
-              hintText: context.l10n.recommendation.locSearchHint,
-              hintStyle: context.text.bodyMedium?.copyWith(
-                color: context.colors.outline,
-              ),
-              prefixIcon: Icon(
-                Icons.search_rounded,
-                color: context.colors.outline,
-                size: 22,
-              ),
-              suffixIcon: _searchController.text.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                      onPressed: () {
-                        _searchController.clear();
-                      },
-                    )
-                  : (_isSearching
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: Padding(
-                            padding: EdgeInsets.all(12),
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        )
-                      : null),
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
-              ),
-            ),
-          ),
-        ),
-        AppSpacing.v16,
-
-        // ── Label Daftar Kota ─────────────────────────────────────────
-        Text(
-          _searchController.text.trim().isEmpty
-              ? context.l10n.recommendation.locPopularCities
-              : context.l10n.recommendation.locSearchResults,
-          style: context.text.labelSmall?.copyWith(
-            color: context.colors.outline,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.0,
-          ),
-        ),
-        AppSpacing.v8,
-
-        // ── List Kota (Scrollable, Mengisi sisa ruang leluasa ke bawah) ─
-        Expanded(
-          child: _cities.isEmpty
-              ? Center(
+        AppBottomSheetHeader(
+          title: recStrings.locSheetTitle,
+          subtitle: recStrings.locSheetDesc,
+          trailing: formProvider.isCustomLocation
+              ? InkWell(
+                  onTap: () {
+                    formProvider.resetToGpsLocation(locationProvider);
+                    Navigator.pop(context);
+                  },
+                  borderRadius: BorderRadius.circular(8),
                   child: Padding(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Text(
-                      context.l10n.recommendation.locNotFound,
-                      style: context.text.bodySmall?.copyWith(
-                        color: context.colors.outline,
-                      ),
-                      textAlign: TextAlign.center,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        HugeIcon(
+                          icon: HugeIcons.strokeRoundedGps01,
+                          color: context.colors.primary,
+                          size: 14,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          recStrings.useGps,
+                          style: context.text.labelSmall?.copyWith(
+                            color: context.colors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 )
-              : ListView.separated(
-                  padding: const EdgeInsets.only(top: 4, bottom: 24),
+              : null,
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ── Kolom Pencarian Kota ───────────────────────────────────────
+                Container(
+                  decoration: BoxDecoration(
+                    color: context.colors.surfaceContainerHighest
+                        .withValues(alpha: 0.4),
+                    borderRadius: AppRadius.br16,
+                    border: Border.all(
+                      color: context.colors.outline.withValues(alpha: 0.15),
+                    ),
+                  ),
+                  child: TextField(
+                    controller: _searchController,
+                    style: context.text.bodyMedium,
+                    decoration: InputDecoration(
+                      hintText: recStrings.locSearchHint,
+                      hintStyle: context.text.bodyMedium?.copyWith(
+                        color: context.colors.outline,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        color: context.colors.outline,
+                        size: 22,
+                      ),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              onPressed: () {
+                                _searchController.clear();
+                              },
+                            )
+                          : (_isSearching
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: Padding(
+                                    padding: EdgeInsets.all(12),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                )
+                              : null),
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                    ),
+                  ),
+                ),
+                AppSpacing.v16,
+
+                // ── Label Daftar Kota ─────────────────────────────────────────
+                Text(
+                  _searchController.text.trim().isEmpty
+                      ? recStrings.locPopularCities
+                      : recStrings.locSearchResults,
+                  style: context.text.labelSmall?.copyWith(
+                    color: context.colors.outline,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                AppSpacing.v8,
+
+                // ── List Kota (Scrollable, Mengisi sisa ruang leluasa ke bawah) ─
+                Expanded(
+                  child: _cities.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24.0),
+                            child: Text(
+                              recStrings.locNotFound,
+                              style: context.text.bodySmall?.copyWith(
+                                color: context.colors.outline,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: EdgeInsets.only(top: 4, bottom: bottomPad),
                   physics: const BouncingScrollPhysics(
                     parent: AlwaysScrollableScrollPhysics(),
                   ),
@@ -303,6 +292,10 @@ class _LocationSelectorSheetState extends State<LocationSelectorSheet> {
                     );
                   },
                 ),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );
