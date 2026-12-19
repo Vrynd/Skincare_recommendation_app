@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:recommendation_app/features/account/screens/account_profile_screen.dart';
 import 'package:recommendation_app/features/auth/provider/auth_provider.dart';
 import 'package:recommendation_app/features/auth/presentation/screens/auth_screen.dart';
 import 'package:recommendation_app/features/auth/presentation/screens/splash_screen.dart';
@@ -25,6 +26,7 @@ class AppRouter {
   static const String recommendationResultPath = '/recommendation-result';
   static const String evaluationResultPath = '/evaluation-result';
   static const String skinProfilePath = '/skin-profile';
+  static const String accountProfilePath = '/account-profile';
 
   // Rute Nama Logis (Named Routing)
   static const String splashName = 'splash';
@@ -39,6 +41,7 @@ class AppRouter {
   static const String recommendationResultName = 'recommendation-result';
   static const String evaluationResultName = 'evaluation-result';
   static const String skinProfileName = 'skin-profile';
+  static const String accountProfileName = 'account-profile';
 
   static GoRouter createRouter(AuthProvider authProvider) {
     return GoRouter(
@@ -120,6 +123,11 @@ class AppRouter {
           path: skinProfilePath,
           name: skinProfileName,
           builder: (context, state) => const SkinProfileScreen(),
+        ),
+        GoRoute(
+          path: accountProfilePath,
+          name: accountProfileName,
+          builder: (context, state) => const AccountProfileScreen(),
         ),
       ],
     );

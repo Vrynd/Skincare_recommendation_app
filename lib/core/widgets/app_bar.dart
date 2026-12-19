@@ -129,6 +129,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
                 AppAvatar(
                   fullName: user?.namaLengkap,
                   initialName: initialName,
+                  imageUrl: user?.fotoProfile,
                   size: 46,
                   onTap: onProfilePressed,
                 ),

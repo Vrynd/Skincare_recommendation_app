@@ -23,6 +23,90 @@ class AccountStrings {
   String get statusActive => isEn ? 'Active' : 'Aktif';
   String get statusInactive => isEn ? 'Inactive' : 'Nonaktif';
 
+  // Account Profile screen
+  String get profileTitle => isEn ? 'Account Profile' : 'Profil Akun';
+  String get profileInfoSection =>
+      isEn ? 'ACCOUNT INFORMATION' : 'INFORMASI AKUN';
+  String get profileDetailSection => isEn ? 'ACCOUNT DETAILS' : 'DETAIL AKUN';
+  String get fullNameLabel => isEn ? 'Full Name' : 'Nama Lengkap';
+  String get fullNameHint =>
+      isEn ? 'Enter your full name' : 'Masukkan nama lengkap Anda';
+  String get fullNameRequired =>
+      isEn ? 'Full name cannot be empty' : 'Nama lengkap tidak boleh kosong';
+  String get fullNameTooShort => isEn
+      ? 'Full name must be at least 2 characters'
+      : 'Nama lengkap minimal 2 karakter';
+  String get emailLabel => 'Email';
+  String get userCodeLabel => isEn ? 'User Code' : 'Kode Pengguna';
+  String get joinedSinceLabel => isEn ? 'Joined Since' : 'Bergabung Sejak';
+  String get lastUpdatedLabel =>
+      isEn ? 'Last Updated' : 'Terakhir Diperbarui';
+  String get changePhotoBtn => isEn ? 'Change Photo' : 'Ubah Foto';
+  String get removePhotoBtn => isEn ? 'Remove Photo' : 'Hapus Foto';
+  String get photoHelperNote =>
+      isEn ? 'Max 4 MB · JPG format' : 'Maks. 4 MB · Format JPG';
+  String get photoSheetTitle =>
+      isEn ? 'Profile Photo' : 'Foto Profil';
+  String get photoSheetDesc => isEn
+      ? 'Choose an image source to update your account photo.'
+      : 'Pilih sumber gambar untuk memperbarui foto profil Anda.';
+  String get pickFromGallery =>
+      isEn ? 'Choose from Gallery' : 'Pilih dari Galeri';
+  String get takeFromCamera =>
+      isEn ? 'Take a Photo' : 'Ambil dari Kamera';
+  String get photoTooLargeError => isEn
+      ? 'Photo exceeds the 4 MB limit. Please choose a smaller image.'
+      : 'Ukuran foto melebihi batas 4 MB. Silakan pilih gambar lain.';
+  String get photoPickError => isEn
+      ? 'Could not open image picker.'
+      : 'Gagal membuka pemilih gambar.';
+  String get saveProfileBtn =>
+      isEn ? 'Save Changes' : 'Simpan Perubahan';
+  String get profileSavedToast => isEn
+      ? 'Account profile updated successfully.'
+      : 'Profil akun berhasil diperbarui.';
+
+  String formatDate(DateTime dateTime) {
+    final local = dateTime.toLocal();
+    const monthsId = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
+    const monthsEn = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final month = (isEn ? monthsEn : monthsId)[local.month - 1];
+    return '${local.day} $month ${local.year}';
+  }
+
+  String formatDateTime(DateTime dateTime) {
+    final local = dateTime.toLocal();
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+    return '${formatDate(dateTime)} · $hour:$minute';
+  }
+
   String get signOutTitle => isEn ? 'Sign Out' : 'Keluar Akun';
   String signOutDescription(String userName) => isEn
       ? 'Are you sure you want to sign out of $userName\'s account? You will need to sign in again later.'

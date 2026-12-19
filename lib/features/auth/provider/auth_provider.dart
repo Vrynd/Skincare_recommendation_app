@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:recommendation_app/features/auth/models/user_model.dart';
@@ -115,6 +116,53 @@ class AuthProvider extends ChangeNotifier {
       return false;
     } catch (e) {
       _errorMessage = 'Terjadi kesalahan sistem saat mengirim email pemulihan.';
+      return false;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  /// Memperbarui profil akun pengguna (nama lengkap dan/atau foto profil)
+  Future<bool> updateProfile({
+    required String fullName,
+    Uint8List? newAvatarBytes,
+    bool removeAvatar = false,
+  }) async {
+    final activeUser = _currentUser;
+    if (activeUser == null) {
+      _errorMessage = 'Sesi pengguna tidak ditemukan.';
+      notifyListeners();
+      return false;
+    }
+
+    _setLoading(true);
+    _clearError();
+
+    try {
+      String? nextAvatarUrl;
+      if (newAvatarBytes != null) {
+        nextAvatarUrl = await _authService.uploadAvatar(
+          bytes: newAvatarBytes,
+          previousAvatarUrl: activeUser.fotoProfile,
+        );
+      } else if (removeAvatar) {
+        await _authService.deleteAvatarFileIfOwned(activeUser.fotoProfile);
+      }
+
+      _currentUser = await _authService.updateUserProfile(
+        fullName: fullName,
+        avatarUrl: nextAvatarUrl,
+        clearAvatar: removeAvatar,
+      );
+      return true;
+    } on StorageException catch (e) {
+      _errorMessage = e.message;
+      return false;
+    } on AuthException catch (e) {
+      _errorMessage = e.message;
+      return false;
+    } catch (e) {
+      _errorMessage = 'Gagal memperbarui profil akun: $e';
       return false;
     } finally {
       _setLoading(false);

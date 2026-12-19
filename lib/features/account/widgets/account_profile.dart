@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:recommendation_app/core/localization/app_strings.dart';
+import 'package:recommendation_app/core/widgets/app_avatar.dart';
 import 'package:recommendation_app/core/widgets/app_radius.dart';
 import 'package:recommendation_app/core/themes/app_theme.dart';
 import 'package:recommendation_app/core/widgets/app_container.dart';
@@ -75,13 +76,11 @@ class _ProfileInfo extends StatelessWidget {
         spacing: 16,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // AppAvatar(
-          //   imageUrl: avatarUrl,
-          //   name: name,
-          //   isOnline: isOnline,
-          //   borderColor: context.colors.tertiary.withValues(alpha: .2),
-          //   size: 56,
-          // ),
+          AppAvatar(
+            imageUrl: avatarUrl,
+            fullName: name,
+            size: 54,
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

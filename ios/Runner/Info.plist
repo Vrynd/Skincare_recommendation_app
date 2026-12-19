@@ -6,6 +6,10 @@
 	<string>Aplikasi ini memerlukan akses lokasi untuk mendeteksi cuaca dan indeks UV secara realtime berdasarkan posisi Anda.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Aplikasi ini memerlukan akses lokasi untuk mendeteksi cuaca dan indeks UV secara realtime berdasarkan posisi Anda.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Aplikasi ini memerlukan akses galeri foto untuk memilih dan memperbarui foto profil akun Anda.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Aplikasi ini memerlukan akses kamera untuk mengambil foto profil akun Anda.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

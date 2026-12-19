@@ -124,7 +124,7 @@ class _AccountScreenState extends State<AccountScreen> {
               accountStatus: user.statusAkun == true
                   ? l10n.account.statusActive
                   : l10n.account.statusInactive,
-              // onTap: () => _showProfileDetail(),
+              onTap: () => context.push(AppRouter.accountProfilePath),
             ),
             AppSpacing.v20,
 

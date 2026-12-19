@@ -18,6 +18,7 @@ enum UserRole {
 
 class UserModel {
   final String idUser;
+  final String? userCode;
   final String? namaLengkap;
   final String? email;
   final String? fotoProfile;
@@ -28,6 +29,7 @@ class UserModel {
 
   const UserModel({
     required this.idUser,
+    this.userCode,
     this.namaLengkap,
     this.email,
     this.fotoProfile,
@@ -40,6 +42,7 @@ class UserModel {
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
       idUser: (json['user_id'] ?? json['id_user']) as String,
+      userCode: json['user_code'] as String?,
       namaLengkap: (json['full_name'] ?? json['nama_lengkap']) as String?,
       email: json['email'] as String?,
       fotoProfile: (json['avatar_url'] ?? json['foto_profile']) as String?,
@@ -55,6 +58,7 @@ class UserModel {
   Map<String, dynamic> toJson() {
     return {
       'user_id': idUser,
+      if (userCode != null) 'user_code': userCode,
       'full_name': namaLengkap,
       'email': email,
       'avatar_url': fotoProfile,
@@ -67,6 +71,7 @@ class UserModel {
 
   UserModel copyWith({
     String? idUser,
+    String? userCode,
     String? namaLengkap,
     String? email,
     String? fotoProfile,
@@ -77,6 +82,7 @@ class UserModel {
   }) {
     return UserModel(
       idUser: idUser ?? this.idUser,
+      userCode: userCode ?? this.userCode,
       namaLengkap: namaLengkap ?? this.namaLengkap,
       email: email ?? this.email,
       fotoProfile: fotoProfile ?? this.fotoProfile,
