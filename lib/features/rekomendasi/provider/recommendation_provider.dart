@@ -10,6 +10,11 @@ import 'package:recommendation_app/features/rekomendasi/services/recommendation_
 class RecommendationProvider extends ChangeNotifier {
   final RecommendationService _recommendationService = RecommendationService();
 
+  RecommendationProvider({List<Map<String, dynamic>>? initialSunscreens})
+      : _dbSunscreens = List<Map<String, dynamic>>.from(
+          initialSunscreens ?? const [],
+        );
+
   // State Pilihan Formulir (Dinamis)
   List<SkinTypeModel> _skinTypes = [];
   List<SkinConcernModel> _skinConcerns = [];
@@ -346,7 +351,50 @@ class RecommendationProvider extends ChangeNotifier {
 
   /// Mengambil semua produk sunscreen aktif yang diprioritaskan sesuai indeks UV terkini
   List<Map<String, dynamic>> getSunscreensForUv(double uvIndex) {
-    if (_dbSunscreens.isEmpty) return [];
+    final (highProtection, regularProtection) = _partitionByUv(uvIndex);
+    return [...highProtection, ...regularProtection];
+  }
+
+  /// Mengambil daftar ringkas produk untuk etalase Beranda dengan variasi tipe
+  /// (Chemical, Hybrid, Physical) dan brand yang beragam sesuai indeks UV terkini.
+  List<Map<String, dynamic>> getHomeShowcaseSunscreens(
+    double uvIndex, {
+    int limit = 8,
+  }) {
+    if (_dbSunscreens.isEmpty || limit <= 0) return [];
+
+    final (highProtection, regularProtection) = _partitionByUv(uvIndex);
+    final selected = <Map<String, dynamic>>[];
+    final usedIds = <String>{};
+    final usedBrands = <String>{};
+
+    _fillDiverseShowcase(
+      source: highProtection,
+      target: selected,
+      limit: limit,
+      usedIds: usedIds,
+      usedBrands: usedBrands,
+    );
+
+    if (selected.length < limit) {
+      _fillDiverseShowcase(
+        source: regularProtection,
+        target: selected,
+        limit: limit,
+        usedIds: usedIds,
+        usedBrands: usedBrands,
+      );
+    }
+
+    return selected;
+  }
+
+  (List<Map<String, dynamic>>, List<Map<String, dynamic>>) _partitionByUv(
+    double uvIndex,
+  ) {
+    if (_dbSunscreens.isEmpty) {
+      return (const [], const []);
+    }
 
     final highProtection = <Map<String, dynamic>>[];
     final regularProtection = <Map<String, dynamic>>[];
@@ -368,7 +416,67 @@ class RecommendationProvider extends ChangeNotifier {
       }
     }
 
-    return [...highProtection, ...regularProtection];
+    return (highProtection, regularProtection);
+  }
+
+  void _fillDiverseShowcase({
+    required List<Map<String, dynamic>> source,
+    required List<Map<String, dynamic>> target,
+    required int limit,
+    required Set<String> usedIds,
+    required Set<String> usedBrands,
+  }) {
+    if (source.isEmpty || target.length >= limit) return;
+
+    final buckets = <String, List<Map<String, dynamic>>>{
+      'chemical': [],
+      'hybrid': [],
+      'physical': [],
+      'other': [],
+    };
+
+    for (final product in source) {
+      final id = (product['product_id'] ?? '').toString();
+      if (id.isNotEmpty && usedIds.contains(id)) continue;
+
+      final type = (product['sunscreen_type'] ?? '').toString().toLowerCase();
+      if (buckets.containsKey(type)) {
+        buckets[type]!.add(product);
+      } else {
+        buckets['other']!.add(product);
+      }
+    }
+
+    const typeOrder = ['chemical', 'hybrid', 'physical', 'other'];
+
+    while (target.length < limit) {
+      var pickedInRound = false;
+
+      for (final type in typeOrder) {
+        if (target.length >= limit) break;
+        final bucket = buckets[type]!;
+        if (bucket.isEmpty) continue;
+
+        var chosenIndex = bucket.indexWhere((p) {
+          final brand = (p['brand_name'] ?? '').toString().trim().toLowerCase();
+          return brand.isNotEmpty && !usedBrands.contains(brand);
+        });
+        if (chosenIndex == -1) {
+          chosenIndex = 0;
+        }
+
+        final item = bucket.removeAt(chosenIndex);
+        final id = (item['product_id'] ?? '').toString();
+        final brand = (item['brand_name'] ?? '').toString().trim().toLowerCase();
+        if (id.isNotEmpty) usedIds.add(id);
+        if (brand.isNotEmpty) usedBrands.add(brand);
+
+        target.add(item);
+        pickedInRound = true;
+      }
+
+      if (!pickedInRound) break;
+    }
   }
 }
 

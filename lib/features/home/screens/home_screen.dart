@@ -142,8 +142,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final location = context.watch<HomeLocationProvider>();
     final recommendation = context.watch<RecommendationProvider>();
 
-    // Ambil daftar sunscreen yang diprioritaskan sesuai UV Indeks saat ini
-    final allSunscreens = recommendation.getSunscreensForUv(location.uvIndex);
+    // Ambil daftar 8 sunscreen etalase Beranda yang diprioritaskan & bervariasi sesuai UV Indeks
+    final allSunscreens = recommendation.getHomeShowcaseSunscreens(
+      location.uvIndex,
+      limit: _homePreviewLimit,
+    );
 
     return AppScaffold(
       backgroundColor: context.colors.lightBackground,

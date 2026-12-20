@@ -80,5 +80,26 @@ void main() {
       expect(formProvider.selectedFinish, 'Matte');
       expect(formProvider.isFormValid, isTrue);
     });
+
+    test(
+      'applySkinProfile preserves non-default texture (e.g. Spray/Cream) for oily skin',
+      () {
+        final formProvider = RecommendationFormProvider();
+        final profile = SkinProfileModel(
+          skinType: oilySkin,
+          skinConcerns: const [acneConcern],
+          activity: 'Di Luar Ruangan',
+          texturePreference: 'Spray',
+          finishPreference: 'Natural',
+          updatedAt: DateTime(2026, 12, 20),
+        );
+
+        formProvider.applySkinProfile(profile);
+
+        expect(formProvider.selectedTexture, 'Spray');
+        expect(formProvider.dynamicTextures, contains('Spray'));
+        expect(formProvider.isFormValid, isTrue);
+      },
+    );
   });
 }

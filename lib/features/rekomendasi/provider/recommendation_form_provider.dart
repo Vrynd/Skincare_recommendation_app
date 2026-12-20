@@ -84,8 +84,9 @@ class RecommendationFormProvider extends ChangeNotifier {
   /// Mengatur pilihan tipe kulit
   void setSelectedSkinType(SkinTypeModel? value) {
     _selectedSkinType = value;
-    // Reset selected texture if it's not valid for the new skin type
-    if (_selectedTexture != null && !dynamicTextures.contains(_selectedTexture)) {
+    // Reset selected texture if it's not valid for the newly chosen skin type
+    if (_selectedTexture != null &&
+        !_defaultTexturesFor(value).contains(_selectedTexture)) {
       _selectedTexture = null;
     }
     _isConfirmed = false;
@@ -262,9 +263,14 @@ class RecommendationFormProvider extends ChangeNotifier {
     _selectedSkinType = profile.skinType;
     _selectedSkinProblems = List<SkinConcernModel>.from(profile.skinConcerns);
     _selectedActivity = profile.activity;
-    _selectedTexture = dynamicTextures.contains(profile.texturePreference)
-        ? profile.texturePreference
-        : null;
+    final rawTexture = profile.texturePreference.trim();
+    final defaults = _defaultTexturesFor(profile.skinType);
+    _selectedTexture = rawTexture.isEmpty
+        ? null
+        : defaults.firstWhere(
+            (d) => d.toLowerCase() == rawTexture.toLowerCase(),
+            orElse: () => rawTexture,
+          );
     _selectedFinish = profile.finishPreference;
     _isConfirmed = false;
     notifyListeners();
@@ -297,12 +303,11 @@ class RecommendationFormProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Mendapatkan list tekstur secara dinamis berdasarkan jenis kulit yang dipilih
-  List<String> get dynamicTextures {
-    if (_selectedSkinType == null) {
+  List<String> _defaultTexturesFor(SkinTypeModel? skinType) {
+    if (skinType == null) {
       return [];
     }
-    final code = _selectedSkinType!.skinTypeCode.toLowerCase();
+    final code = skinType.skinTypeCode.toLowerCase();
     if (code == 'oily' || code == 'combination') {
       return ['Gel', 'Watery', 'Serum', 'Stick'];
     } else if (code == 'dry') {
@@ -313,6 +318,20 @@ class RecommendationFormProvider extends ChangeNotifier {
       // normal
       return ['Gel', 'Cream', 'Lotion', 'Serum'];
     }
+  }
+
+  /// Mendapatkan list tekstur secara dinamis berdasarkan jenis kulit yang dipilih.
+  /// Jika terdapat tekstur tersimpan dari Profil Kulit di luar daftar default,
+  /// tekstur tersebut tetap disertakan agar tetap terpilih di formulir.
+  List<String> get dynamicTextures {
+    final defaults = _defaultTexturesFor(_selectedSkinType);
+    final selected = _selectedTexture?.trim();
+    if (selected != null &&
+        selected.isNotEmpty &&
+        !defaults.contains(selected)) {
+      return [...defaults, selected];
+    }
+    return defaults;
   }
 
   /// Mendapatkan penjelasan tekstur yang sedang dipilih untuk ditampilkan sebagai banner di UI

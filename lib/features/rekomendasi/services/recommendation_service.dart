@@ -8,7 +8,7 @@ import 'package:recommendation_app/features/rekomendasi/models/recommendation_re
 
 /// Service yang mengelola komunikasi data rekomendasi skincare dengan Supabase.
 class RecommendationService {
-  final SupabaseClient _supabase = Supabase.instance.client;
+  SupabaseClient get _supabase => Supabase.instance.client;
 
   /// Mengambil daftar master tipe kulit dari tabel `skin_types`
   Future<List<SkinTypeModel>> fetchSkinTypes() async {
@@ -449,7 +449,8 @@ class RecommendationService {
       final List<dynamic> data = await _supabase
           .from('products')
           .select(_productDetailSelect)
-          .eq('is_active', true);
+          .eq('is_active', true)
+          .order('product_code', ascending: true);
 
       return data.map(_mapProductItem).toList();
     } catch (e) {

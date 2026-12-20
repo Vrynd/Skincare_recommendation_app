@@ -11,8 +11,24 @@ class RecommendationStrings {
       isEn ? 'Recommendation Results' : 'Hasil Rekomendasi';
   String get recommendedForYouTitle =>
       isEn ? 'Recommended For You' : 'Rekomendasi Untuk Anda';
-  String get yourSunscreenTitle =>
-      isEn ? 'Your Sunscreen' : 'Sunscreen Anda';
+  String get menuTitle =>
+      isEn ? 'Recommendation Options' : 'Menu Rekomendasi';
+  String get menuSubtitle => isEn
+      ? 'Select a recommendation mode or reset your form.'
+      : 'Pilih mode rekomendasi atau atur ulang formulir.';
+  String get menuModeSection =>
+      isEn ? 'RECOMMENDATION MODE' : 'MODE REKOMENDASI';
+  String get menuRoutineDesc => isEn
+      ? 'Match formula with your skin, activity, texture, and finish'
+      : 'Sesuaikan produk dengan kulit, aktivitas, tekstur, dan hasil akhir';
+  String get menuTodayDesc => isEn
+      ? 'Adjust SPF & PA target to today\'s UV index at your location'
+      : 'Sesuaikan target proteksi SPF & PA dengan indeks UV lokasi hari ini';
+  String get menuResetForm =>
+      isEn ? 'Reset Form' : 'Atur Ulang Formulir';
+  String get menuResetFormDesc => isEn
+      ? 'Clear all currently selected preferences'
+      : 'Bersihkan seluruh pilihan yang sedang diisi';
 
   // Form choices defaults
   String get singleChoiceHint =>
@@ -276,58 +292,6 @@ class RecommendationStrings {
   String get uvIndexLabel => isEn ? 'UV Index' : 'Indeks UV';
   String get locationLabel => isEn ? 'Location' : 'Lokasi';
   String get allergyLabel => isEn ? 'Allergy History' : 'Riwayat Alergi';
-
-  String get ownedPromptTitle => isEn
-      ? 'Of these 3 recommended products, do you already own one of them?'
-      : 'Dari ke-3 produk yang direkomendasikan, apakah Anda memiliki salah satunya?';
-  String get ownedPromptPrefix => isEn ? 'If not, ' : 'Jika tidak, ';
-  String get ownedPromptLink => isEn
-      ? 'search and choose a product you own'
-      : 'cari dan pilih produk yang Anda miliki';
-  String get ownedPromptSuffix => isEn
-      ? ' at home to calculate its match score.'
-      : ' di rumah untuk dihitung tingkat kecocokannya.';
-  String get chooseAnotherProduct =>
-      isEn ? 'Choose another product' : 'Pilih produk lain';
-
-  String userOwnedNote(double score) {
-    if (score >= 80.0) {
-      return isEn
-          ? 'This sunscreen formula aligns very well with your skin condition and today\'s sun protection needs.'
-          : 'Formula sunscreen ini sangat selaras dengan kondisi kulit dan kebutuhan proteksi sinar matahari Anda hari ini.';
-    }
-    if (score >= 70.0) {
-      return isEn
-          ? 'This sunscreen meets your core UV protection criteria and skin type for today\'s activities.'
-          : 'Sunscreen ini memenuhi kriteria dasar perlindungan UV dan jenis kulit Anda untuk aktivitas hari ini.';
-    }
-    if (score >= 55.0) {
-      return isEn
-          ? 'Usable today, though mind texture comfort or extra protection if sun exposure increases.'
-          : 'Dapat digunakan saat ini, namun perhatikan kenyamanan tekstur atau perlindungan ekstra jika paparan matahari meningkat.';
-    }
-    return isEn
-        ? 'This product\'s UV protection or formulation is less optimal for your current sun exposure intensity.'
-        : 'Tingkat perlindungan UV atau kandungan produk ini kurang optimal untuk intensitas paparan matahari Anda saat ini.';
-  }
-
-  // User owned sunscreen sheet
-  String get ownedSheetTitle => isEn
-      ? 'Select a Sunscreen You Own'
-      : 'Pilih Sunscreen yang Anda Miliki';
-  String get ownedSheetDesc => isEn
-      ? 'Choose a sunscreen you have at home to check how well it matches your skin condition and today\'s weather.'
-      : 'Pilih sunscreen yang Anda miliki di rumah untuk mengetahui tingkat kecocokannya dengan kondisi kulit dan cuaca hari ini.';
-  String get ownedSearchHint => isEn
-      ? 'Search sunscreen brand or product name...'
-      : 'Cari merk atau nama produk sunscreen...';
-  String ownedSearchCount(int count) =>
-      isEn ? 'SEARCH RESULTS ($count)' : 'HASIL PENCARIAN ($count)';
-  String ownedOptionsCount(int count) =>
-      isEn ? 'SUNSCREEN OPTIONS ($count)' : 'PILIHAN SUNSCREEN ($count)';
-  String get ownedNotFound => isEn
-      ? 'Sunscreen not found.\nTry typing another brand keyword.'
-      : 'Sunscreen tidak ditemukan.\nCoba ketik kata kunci merk lainnya.';
 
   // Session summary sheet
   String get summaryErrorTitle =>

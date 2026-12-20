@@ -21,6 +21,7 @@ import 'package:recommendation_app/features/rekomendasi/provider/recommendation_
 import 'package:recommendation_app/features/rekomendasi/provider/recommendation_provider.dart';
 import 'package:recommendation_app/features/rekomendasi/widgets/location_selector_sheet.dart';
 import 'package:recommendation_app/features/rekomendasi/widgets/recommendation_form.dart';
+import 'package:recommendation_app/features/rekomendasi/widgets/recommendation_menu_sheet.dart';
 import 'package:recommendation_app/features/skin_profile/models/skin_profile_model.dart';
 import 'package:recommendation_app/features/skin_profile/provider/skin_profile_provider.dart';
 
@@ -41,9 +42,10 @@ class _CreateRecommendationScreenState
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    // Memuat data opsi master dari Supabase saat layar dibuka
+    // Memuat data opsi master dari Supabase saat layar dibuka & pastikan default mode Cari Produk
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
+        context.read<RecommendationFormProvider>().setSelectedModeIndex(0);
         context.read<RecommendationProvider>().loadFormOptions();
       }
     });
@@ -179,110 +181,6 @@ class _CreateRecommendationScreenState
     }
   }
 
-  Widget _buildModeTabSelector(
-      BuildContext context, RecommendationFormProvider formProvider) {
-    final selectedIndex = formProvider.selectedModeIndex;
-
-    return Container(
-      height: 52,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: context.colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(
-          color: context.colors.surfaceContainerHigh.withValues(alpha: 0.8),
-        ),
-      ),
-      padding: const EdgeInsets.all(4),
-      child: Row(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () => formProvider.setSelectedModeIndex(0),
-              behavior: HitTestBehavior.opaque,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeInOut,
-                decoration: BoxDecoration(
-                  color: selectedIndex == 0
-                      ? context.colors.primary.withValues(alpha: 0.12)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                alignment: Alignment.center,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    HugeIcon(
-                      icon: HugeIcons.strokeRoundedDroplet,
-                      color: selectedIndex == 0
-                          ? context.colors.primary
-                          : context.colors.outline,
-                      size: 18,
-                    ),
-                    AppSpacing.h8,
-                    Text(
-                      context.l10n.recommendation.tabRoutine,
-                      style: context.text.bodyMedium!.copyWith(
-                        fontWeight: selectedIndex == 0
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        color: selectedIndex == 0
-                            ? context.colors.primary
-                            : context.colors.onSurface.withValues(alpha: 0.65),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: GestureDetector(
-              onTap: () => formProvider.setSelectedModeIndex(1),
-              behavior: HitTestBehavior.opaque,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeInOut,
-                decoration: BoxDecoration(
-                  color: selectedIndex == 1
-                      ? context.colors.primary.withValues(alpha: 0.12)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                alignment: Alignment.center,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    HugeIcon(
-                      icon: HugeIcons.strokeRoundedSun02,
-                      color: selectedIndex == 1
-                          ? context.colors.primary
-                          : context.colors.outline,
-                      size: 18,
-                    ),
-                    AppSpacing.h8,
-                    Text(
-                      context.l10n.recommendation.tabToday,
-                      style: context.text.bodyMedium!.copyWith(
-                        fontWeight: selectedIndex == 1
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        color: selectedIndex == 1
-                            ? context.colors.primary
-                            : context.colors.onSurface.withValues(alpha: 0.65),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final recStrings = context.l10n.recommendation;
@@ -293,7 +191,9 @@ class _CreateRecommendationScreenState
     return AppScaffold(
       backgroundColor: context.colors.lightBackground,
       appBar: AppAppBar(
-        title: recStrings.screenTitle,
+        title: formProvider.isTodayMode
+            ? recStrings.tabToday
+            : recStrings.screenTitle,
         scrollOffset: _scrollOffset,
         leadingWidth: 66,
         leading: Padding(
@@ -316,9 +216,9 @@ class _CreateRecommendationScreenState
             child: Center(
               child: NavigationCircleButton(
                 size: 48,
-                onTap: () => formProvider.resetForm(),
+                onTap: () => RecommendationMenuSheet.show(context),
                 child: Icon(
-                  Icons.refresh_rounded,
+                  Icons.more_vert_rounded,
                   color: context.colors.onSurface,
                   size: 22,
                 ),
@@ -332,8 +232,6 @@ class _CreateRecommendationScreenState
           controller: _scrollController,
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           children: [
-            _buildModeTabSelector(context, formProvider),
-            AppSpacing.v12,
             _SkinProfileQuickFillBanner(
               profile: skinProfile,
               onApply: (profile) {
